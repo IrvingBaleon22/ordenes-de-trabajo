@@ -1,0 +1,61 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Cambiar Estado de Consulta{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-gradient-primary text-white">
+        <h5 class="card-title mb-0"><i class="fas fa-edit"></i> Cambiar Estado de Consulta: {{ consulta.title }}</h5>
+        <div class="card-tools">
+          <a href="{% url 'consulta_detail' consulta.pk %}" class="btn btn-light btn-sm"><i class="fas fa-arrow-left"></i> Volver al Detalle</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-8">
+            <form method="post">
+              {% csrf_token %}
+              <div class="form-group">
+                <label for="{{ form.new_status.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-flag text-primary mr-1"></i>Nuevo Estado <span class="text-danger">*</span>
+                </label>
+                {{ form.new_status }}
+                <small class="form-text text-muted">Selecciona el nuevo estado para esta consulta</small>
+              </div>
+              <div class="form-group">
+                <label for="{{ form.notes.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-sticky-note text-primary mr-1"></i>Notas
+                </label>
+                {{ form.notes }}
+                <small class="form-text text-muted">Opcional: Agrega notas sobre este cambio de estado</small>
+              </div>
+              <div class="form-group">
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-save mr-2"></i>Cambiar Estado
+                </button>
+                <a href="{% url 'consulta_detail' consulta.pk %}" class="btn btn-secondary ml-2">
+                  <i class="fas fa-times mr-2"></i>Cancelar
+                </a>
+              </div>
+            </form>
+          </div>
+          <div class="col-md-4">
+            <div class="card bg-light">
+              <div class="card-header">
+                <h6 class="card-title mb-0"><i class="fas fa-info-circle"></i> Información Actual</h6>
+              </div>
+              <div class="card-body">
+                <p><strong>Estado Actual:</strong> <span class="badge badge-info">{{ consulta.estado }}</span></p>
+                <p><strong>Última Modificación:</strong><br>{{ consulta.modificado|date:"d/m/Y H:i" }}</p>
+                <p><strong>Modificado Por:</strong><br>{{ consulta.modificado_por }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

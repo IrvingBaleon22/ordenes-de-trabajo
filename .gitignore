@@ -1,0 +1,47 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Entornos virtuales
+venv/
+env/
+.venv/
+
+# Django
+*.sqlite3
+db.sqlite3
+media/
+staticfiles/
+*.log
+
+# Secretos
+.env
+*.env
+
+# IDE
+.vscode/
+.idea/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Variables de entorno (todas las variantes)
+.env.*
+!.env.example
+
+# Certificados y llaves
+ssl_certs/
+*.pem
+*.key
+*.crt
+
+# Scripts con credenciales / datos locales
+crear_*.py
+create_admin.py
+reset_admin.py
+data.txt
+ordenes
+
+fix_*.py

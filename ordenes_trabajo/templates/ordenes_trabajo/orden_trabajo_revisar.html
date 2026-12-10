@@ -1,0 +1,121 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Revisar Orden de Trabajo{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Header -->
+        <div class="card mb-4">
+            <div class="card-body bg-gradient-primary text-white py-4">
+                <h2 class="mb-2"><i class="fas fa-clipboard-check mr-2"></i>Revisar Orden de Trabajo</h2>
+                <p class="mb-0">Aprobar, redirigir o cancelar la orden de trabajo</p>
+            </div>
+        </div>
+
+        <!-- Información de la ODT -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle mr-2"></i>Información de la ODT</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Folio:</strong> {{ orden.folio }}</p>
+                        <p><strong>Título:</strong> {{ orden.titulo }}</p>
+                        <p><strong>Empresa:</strong> {{ orden.get_empresa_display }}</p>
+                        <p><strong>Área Solicitante:</strong> {{ orden.get_area_solicitante_display }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Tipo de Trabajo:</strong> {{ orden.get_tipo_trabajo_display }}</p>
+                        <p><strong>Prioridad:</strong> {{ orden.get_prioridad_display }}</p>
+                        <p><strong>Estado:</strong> {{ orden.get_estado_display }}</p>
+                        <p><strong>Creado por:</strong> {{ orden.creado_por }}</p>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <p><strong>Descripción:</strong></p>
+                        <p>{{ orden.descripcion }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario de Revisión -->
+        <form method="post" class="needs-validation" novalidate>
+            {% csrf_token %}
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-tasks mr-2"></i>Acción de Revisión</h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="{{ form.accion.id_for_label }}" class="font-weight-bold">
+                            Seleccionar Acción <span class="text-danger">*</span>
+                        </label>
+                        {{ form.accion }}
+                        <small class="form-text text-muted">Seleccione la acción a realizar con esta orden de trabajo</small>
+                    </div>
+
+                    <div class="form-group" id="area_redirigida_field" style="display: none;">
+                        <label for="{{ form.area_redirigida.id_for_label }}" class="font-weight-bold">
+                            Área a Redirigir <span class="text-danger">*</span>
+                        </label>
+                        {{ form.area_redirigida }}
+                        <small class="form-text text-muted">Seleccione el área a la que se redirigirá la orden</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.motivo.id_for_label }}" class="font-weight-bold">
+                            Motivo <span class="text-danger">*</span>
+                        </label>
+                        {{ form.motivo }}
+                        <small class="form-text text-muted">Explique el motivo de la acción seleccionada</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <button type="submit" class="btn btn-primary btn-lg mr-2">
+                        <i class="fas fa-check mr-2"></i>Confirmar Revisión
+                    </button>
+                    <a href="{% url 'ordenes_trabajo:orden_trabajo_detail' orden.pk %}" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-arrow-left mr-2"></i>Cancelar
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.form-control:focus, .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+</style>
+
+<script>
+function toggleAreaField(value) {
+    var areaField = document.getElementById('area_redirigida_field');
+    if (value === 'redirigida') {
+        areaField.style.display = 'block';
+    } else {
+        areaField.style.display = 'none';
+    }
+}
+
+// Inicializar el campo al cargar la página
+document.addEventListener('DOMContentLoaded', function() {
+    var accionSelect = document.querySelector('select[name="accion"]');
+    if (accionSelect) {
+        toggleAreaField(accionSelect.value);
+    }
+});
+</script>
+{% endblock %}
+

@@ -1,0 +1,153 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Editar Trabajo - {{ orden.folio }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Header -->
+        <div class="card mb-4">
+            <div class="card-body text-white py-4" style="background: linear-gradient(135deg, #28a745 0%, #34ce57 100%); border-radius: 15px;">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="mb-2">
+                            <i class="fas fa-edit mr-2"></i>Editar Trabajo Realizado
+                        </h2>
+                        <p class="mb-0">
+                            <i class="fas fa-file-alt mr-1"></i>Orden: 
+                            <strong>{{ orden.folio }}</strong> - {{ orden.titulo }}
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-md-right">
+                        <a href="{% url 'ordenes_trabajo:orden_trabajo_detail' orden.pk %}" class="btn btn-light" style="border-radius: 10px;">
+                            <i class="fas fa-arrow-left mr-2"></i>Volver
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #1e3a5f 0%, #2d4a6f 100%); border-radius: 15px 15px 0 0;">
+                        <h5 class="mb-0"><i class="fas fa-user-hard-hat mr-2"></i>Trabajo por Área</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            
+                            {% if form.errors %}
+                            <div class="alert alert-danger" style="border-radius: 10px;">
+                                <i class="fas fa-exclamation-triangle mr-2"></i>
+                                <strong>Errores en el formulario:</strong>
+                                <ul class="mb-0 mt-2">
+                                    {% for field in form %}
+                                        {% for error in field.errors %}
+                                        <li><i class="fas fa-times-circle mr-1"></i>{{ field.label }}: {{ error }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                    {% for error in form.non_field_errors %}
+                                    <li><i class="fas fa-times-circle mr-1"></i>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="form-group">
+                                <label for="{{ form.area_ejecutante.id_for_label }}" class="font-weight-bold">
+                                    <i class="fas fa-building mr-2"></i>Área Ejecutante
+                                </label>
+                                {{ form.area_ejecutante }}
+                                <small class="form-text text-muted">El área no se puede cambiar después de creado el registro</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="{{ form.descripcion_trabajo.id_for_label }}" class="font-weight-bold">
+                                    <i class="fas fa-tasks mr-2"></i>Trabajo Realizado
+                                </label>
+                                {{ form.descripcion_trabajo }}
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="{{ form.horas_trabajadas.id_for_label }}" class="font-weight-bold">
+                                    <i class="fas fa-clock mr-2"></i>Horas Trabajadas
+                                </label>
+                                {{ form.horas_trabajadas }}
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <i class="fas fa-user mr-2"></i>
+                                <strong>Técnico:</strong> {{ actividad.tecnico.username }}
+                            </div>
+                            
+                            <!-- Botones -->
+                            <div class="text-center mt-4">
+                                <button type="submit" class="btn btn-success btn-lg mr-2" style="border-radius: 10px;">
+                                    <i class="fas fa-save mr-2"></i>Guardar Cambios
+                                </button>
+                                <a href="{% url 'ordenes_trabajo:orden_trabajo_detail' orden.pk %}" class="btn btn-secondary btn-lg" style="border-radius: 10px;">
+                                    <i class="fas fa-times mr-2"></i>Cancelar
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #1e3a5f 0%, #2d4a6f 100%); border-radius: 15px 15px 0 0;">
+                        <h5 class="mb-0"><i class="fas fa-info-circle mr-2"></i>Información</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2">
+                            <strong><i class="fas fa-file-alt mr-2"></i>Folio:</strong><br>
+                            {{ orden.folio }}
+                        </p>
+                        <p class="mb-2">
+                            <strong><i class="fas fa-heading mr-2"></i>Título:</strong><br>
+                            {{ orden.titulo }}
+                        </p>
+                        <p class="mb-2">
+                            <strong><i class="fas fa-user mr-2"></i>Registrado por:</strong><br>
+                            {{ actividad.tecnico.username }}
+                        </p>
+                        <p class="mb-0">
+                            <strong><i class="fas fa-calendar mr-2"></i>Fecha de Registro:</strong><br>
+                            {{ actividad.fecha_registro|date:"d/m/Y H:i" }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control:focus, .form-select:focus {
+        border-color: #28a745;
+        box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+    }
+    .card {
+        animation: fadeInUp 0.4s ease-out;
+    }
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    label {
+        color: #1e3a5f;
+    }
+    .alert-danger {
+        background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+    }
+</style>
+{% endblock %}
+

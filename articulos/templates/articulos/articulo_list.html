@@ -1,0 +1,78 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Lista de Artículos{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-gradient-primary text-white">
+        <h5 class="card-title mb-0"><i class="fas fa-list"></i> Lista de Artículos</h5>
+        <div class="card-tools">
+          <a href="{% url 'articulos:articulo_create' %}" class="btn btn-light btn-sm"><i class="fas fa-plus"></i> Nuevo Artículo</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <form method="get" class="mb-4">
+          <div class="input-group">
+            <input type="text" name="q" class="form-control" placeholder="Buscar por clave, línea o descripción..." value="{{ query|default:'' }}">
+            <div class="input-group-append">
+              <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Buscar</button>
+              {% if query %}
+              <a href="{% url 'articulos:articulo_list' %}" class="btn btn-outline-secondary"><i class="fas fa-times"></i> Limpiar</a>
+              {% endif %}
+            </div>
+          </div>
+        </form>
+        {% if query %}
+        <div class="alert alert-info">
+          <i class="fas fa-search"></i> Resultados para: "<strong>{{ query }}</strong>"
+        </div>
+        {% endif %}
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Empresa</th>
+                <th>Línea</th>
+                <th>Artículo Microsip</th>
+                <th>Artículo</th>
+                <th>U.M</th>
+                <th>Grupo</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for articulo in articulos %}
+              <tr>
+                <td>{{ articulo.id }}</td>
+                <td>{{ articulo.empresa }}</td>
+                <td>{{ articulo.linea }}</td>
+                <td>{{ articulo.articulo_microsip }}</td>
+                <td>{{ articulo.articulo }}</td>
+                <td>{{ articulo.um }}</td>
+                <td>{{ articulo.grupo }}</td>
+                <td>
+                  <a href="{% url 'articulo_edit' articulo.pk %}" class="btn btn-info btn-sm"><i class="fas fa-edit"></i> Editar</a>
+                  <a href="{% url 'articulo_delete' articulo.pk %}" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Eliminar</a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="8" class="text-center py-4">
+                  <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                  <h5 class="text-muted">No hay artículos registrados</h5>
+                  <p class="text-muted">Comience creando su primer artículo.</p>
+                  <a href="{% url 'articulos:articulo_create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Crear Primer Artículo</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

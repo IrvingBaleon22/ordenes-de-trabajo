@@ -1,0 +1,209 @@
+{% extends "layouts/base.html" %}
+{% load cron_tags %}
+
+{% block title %}Detalle Cronograma - {{ orden.folio }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-11">
+            <!-- Header -->
+            <div class="card mb-4 shadow">
+                <div class="card-body text-white py-4" style="background: linear-gradient(135deg, #1e3a5f 0%, #2d4a6f 100%); border-radius: 15px;">
+                    <div class="row align-items-center justify-content-center text-center text-md-left">
+                        <div class="col-md-8 mb-3 mb-md-0">
+                            <h2 class="mb-2">
+                                <i class="fas fa-clipboard-list mr-2"></i>{{ orden.folio }}
+                            </h2>
+                            <p class="mb-0">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                {{ orden.titulo }}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-center text-md-right">
+                            <a href="{% url 'cronograma:cronograma_list' %}" class="btn btn-light btn-lg" style="border-radius: 10px;">
+                                <i class="fas fa-arrow-left mr-2"></i>Volver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información Principal -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card shadow h-100">
+                        <div class="card-header" style="background: linear-gradient(135deg, #1e3a5f 0%, #2d4a6f 100%);">
+                            <h5 class="mb-0"><i class="fas fa-info-circle mr-2"></i>Información de la ODT</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong><i class="fas fa-building mr-2 text-muted"></i>Empresa:</strong></td>
+                                    <td>{{ orden.get_empresa_display|default:orden.empresa }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="fas fa-heading mr-2 text-muted"></i>Título:</strong></td>
+                                    <td>{{ orden.titulo }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="fas fa-cogs mr-2 text-muted"></i>Equipo:</strong></td>
+                                    <td>{{ orden.equipo|default:"-" }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="fas fa-map-marker-alt mr-2 text-muted"></i>Área:</strong></td>
+                                    <td>{{ orden.area_solicitante|default:"-" }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="fas fa-user mr-2 text-muted"></i>Técnico:</strong></td>
+                                    <td>{{ orden.responsable.username|default:"Sin asignar" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card shadow h-100">
+                        <div class="card-header" style="background: linear-gradient(135deg, #1e3a5f 0%, #2d4a6f 100%);">
+                            <h5 class="mb-0"><i class="fas fa-clock mr-2"></i>Horas y Estado</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong><i class="fas fa-flag mr-2 text-muted"></i>Estado:</strong></td>
+                                    <td>
+                                        {% if orden.estado == 'pendiente' %}
+                                        <span class="badge badge-warning">Pendiente</span>
+                                        {% elif orden.estado == 'en_proceso' %}
+                                        <span class="badge badge-primary">En Proceso</span>
+                                        {% elif orden.estado == 'completada' %}
+                                        <span class="badge badge-success">Completada</span>
+                                        {% else %}
+                                        <span class="badge badge-secondary">Cancelada</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="fas fa-clock mr-2 text-muted"></i>Horas Programadas:</strong></td>
+                                    <td><span class="badge badge-info">{{ horas_programadas|floatformat:2 }} hrs</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="fas fa-hourglass-half mr-2 text-muted"></i>Horas Utilizadas:</strong></td>
+                                    <td><span class="badge badge-success">{{ horas_utilizadas|floatformat:2 }} hrs</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="fas fa-percentage mr-2 text-muted"></i>% Avance:</strong></td>
+                                    <td>
+                                        <div class="progress" style="height: 25px;">
+                                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ porcentaje_avance }}%;">
+                                                {{ porcentaje_avance|floatformat:1 }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="fas fa-calendar mr-2 text-muted"></i>Fecha Límite:</strong></td>
+                                    <td>{{ orden.fecha_limite|date:"d/m/Y" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actividades por Área -->
+            <div class="card shadow mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #1e3a5f 0%, #2d4a6f 100%);">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tasks mr-2"></i>Actividades por Área
+                    </h5>
+                    <a href="{% url 'cronograma:generar_pdf_entrega' orden.pk %}" class="btn btn-success" target="_blank">
+                        <i class="fas fa-file-pdf mr-2"></i>Generar PDF de Entrega
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% for area, acts in actividades_por_area.items %}
+                    {% with horas_area=horas_por_area|get_item:area %}
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">
+                                <i class="fas fa-map-marker-alt mr-2"></i>{{ area }}
+                                <span class="badge badge-primary ml-2">{{ acts|length }} actividades</span>
+                                <span class="badge badge-info ml-2">{{ horas_area|floatformat:2 }} hrs</span>
+                            </h6>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-sm mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Técnico</th>
+                                        <th>Descripción del Trabajo</th>
+                                        <th>Horas</th>
+                                        <th>Fecha</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for act in acts %}
+                                    <tr>
+                                        <td>{{ act.tecnico.username }}</td>
+                                        <td>{{ act.descripcion_trabajo }}</td>
+                                        <td><span class="badge badge-info">{{ act.horas_trabajadas|floatformat:2 }}</span></td>
+                                        <td>{{ act.fecha_registro|date:"d/m/Y H:i" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endwith %}
+                    {% empty %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-tasks fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">No hay actividades registradas</h4>
+                        <p class="text-muted">Registre las actividades en la ODT para ver el cronograma</p>
+                        <a href="{% url 'ordenes_trabajo:orden_trabajo_edit' orden.pk %}" class="btn btn-primary">
+                            <i class="fas fa-plus mr-2"></i>Agregar Actividades
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Descripción del Trabajo -->
+            {% if orden.descripcion %}
+            <div class="card shadow mb-4">
+                <div class="card-header" style="background: linear-gradient(135deg, #1e3a5f 0%, #2d4a6f 100%);">
+                    <h5 class="mb-0"><i class="fas fa-align-left mr-2"></i>Descripción del Trabajo</h5>
+                </div>
+                <div class="card-body">
+                    {{ orden.descripcion|linebreaks }}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        animation: fadeInUp 0.4s ease-out;
+    }
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    .table tbody tr {
+        transition: all 0.2s ease;
+    }
+    .table tbody tr:hover {
+        background: rgba(30, 58, 95, 0.08);
+    }
+</style>
+{% endblock %}
+

@@ -1,0 +1,318 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Editar Consulta{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-12">
+    <!-- Header Section -->
+    <div class="card mb-4">
+      <div class="card-body text-center py-5 bg-gradient-warning text-white">
+        <i class="fas fa-edit fa-4x mb-3"></i>
+        <h2 class="card-title mb-3">Editar Consulta</h2>
+        <p class="card-text lead">Modifique la información de la consulta según sea necesario</p>
+      </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+      {% csrf_token %}
+
+      <!-- Información Básica -->
+      <div class="card mb-4">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-file-alt text-primary mr-2"></i>Información Básica</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.title.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-heading text-primary mr-1"></i>Título <span class="text-danger">*</span>
+                </label>
+                {{ form.title }}
+                <div class="invalid-feedback">Por favor ingrese un título para la consulta.</div>
+                <small class="form-text text-muted">Breve descripción del motivo de la consulta</small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.empresa.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-building text-primary mr-1"></i>Empresa
+                </label>
+                {{ form.empresa }}
+                <small class="form-text text-muted">Empresa relacionada con la consulta</small>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.area_solicitante.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-map-marker-alt text-primary mr-1"></i>Área Solicitante
+                </label>
+                {{ form.area_solicitante }}
+                <small class="form-text text-muted">Área que solicita la consulta</small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.usuario_solicitante.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-user text-primary mr-1"></i>Usuario Solicitante
+                </label>
+                {{ form.usuario_solicitante }}
+                <small class="form-text text-muted">Persona que solicita la consulta</small>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="{{ form.motivo.id_for_label }}" class="font-weight-bold">
+              <i class="fas fa-question-circle text-primary mr-1"></i>Motivo <span class="text-danger">*</span>
+            </label>
+            {{ form.motivo }}
+            <small class="form-text text-muted">Descripción detallada del motivo de la consulta</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estado y Prioridad -->
+      <div class="card mb-4">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-flag text-primary mr-2"></i>Estado y Prioridad</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.estado.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-info-circle text-primary mr-1"></i>Estado
+                </label>
+                {{ form.estado }}
+                <small class="form-text text-muted">Estado actual de la consulta</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.flag_estado.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-tags text-primary mr-1"></i>Flag Estado
+                </label>
+                {{ form.flag_estado }}
+                <small class="form-text text-muted">Bandera adicional del estado</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.prioridad.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-exclamation-triangle text-primary mr-1"></i>Prioridad
+                </label>
+                {{ form.prioridad }}
+                <small class="form-text text-muted">Nivel de prioridad de la consulta</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Información del Documento -->
+      <div class="card mb-4">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-file-alt text-primary mr-2"></i>Información del Documento</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.id_doc.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-id-card text-primary mr-1"></i>ID Documento
+                </label>
+                {{ form.id_doc }}
+                <small class="form-text text-muted">Identificador único del documento</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.tipo_doc.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-file-contract text-primary mr-1"></i>Tipo Documento
+                </label>
+                {{ form.tipo_doc }}
+                <small class="form-text text-muted">Tipo de documento</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.folio_doc.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-hashtag text-primary mr-1"></i>Folio Documento
+                </label>
+                {{ form.folio_doc }}
+                <small class="form-text text-muted">Número de folio del documento</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fechas -->
+      <div class="card mb-4">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-calendar-alt text-primary mr-2"></i>Fechas</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.fecha_termino.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-calendar-check text-primary mr-1"></i>Fecha Término
+                </label>
+                {{ form.fecha_termino }}
+                <small class="form-text text-muted">Fecha de finalización de la consulta (opcional)</small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.depto_destinado.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-building text-primary mr-1"></i>Departamento Destinado
+                </label>
+                {{ form.depto_destinado }}
+                <small class="form-text text-muted">Departamento al que se destina la consulta</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Centro de Costo -->
+      <div class="card mb-4">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-dollar-sign text-primary mr-2"></i>Centro de Costo</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.no_cc.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-hashtag text-primary mr-1"></i>Número CC
+                </label>
+                {{ form.no_cc }}
+                <small class="form-text text-muted">Número del centro de costo</small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.centro_costo.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-money-bill-wave text-primary mr-1"></i>Centro Costo
+                </label>
+                {{ form.centro_costo }}
+                <small class="form-text text-muted">Centro de costo asignado</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Situación del Requerimiento -->
+      <div class="card mb-4">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-sticky-note text-primary mr-2"></i>Situación del Requerimiento</h5>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            {{ form.situacion_req }}
+            <small class="form-text text-muted">Descripción detallada de la situación del requerimiento</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Archivo Excel -->
+      <div class="card mb-4">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-file-excel text-primary mr-2"></i>Archivo Excel</h5>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            {{ form.excel_file }}
+            <small class="form-text text-muted">Suba un archivo Excel para actualizar datos automáticamente (opcional)</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones de Acción -->
+      <div class="card">
+        <div class="card-body text-center">
+          <button type="submit" class="btn btn-warning btn-lg">
+            <i class="fas fa-save mr-2"></i>Actualizar Consulta
+          </button>
+          <a href="{% url 'consulta_detail' consulta.pk %}" class="btn btn-secondary btn-lg ml-3">
+            <i class="fas fa-arrow-left mr-2"></i>Volver al Detalle
+          </a>
+          <div class="mt-3">
+            <small class="text-muted">
+              <i class="fas fa-info-circle mr-1"></i>
+              Los campos marcados con <span class="text-danger">*</span> son obligatorios
+            </small>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+.form-control:focus {
+  border-color: #ffc107;
+  box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+}
+
+.card-header.bg-light {
+  border-bottom: 2px solid #ffc107;
+}
+
+.text-primary {
+  color: #ffc107 !important;
+}
+
+.btn-warning:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(255, 193, 7, 0.3);
+}
+
+.border {
+  border-color: #dee2e6 !important;
+}
+</style>
+
+<script>
+// Enhanced form validation and UX improvements
+(function() {
+  'use strict';
+  window.addEventListener('load', function() {
+    var forms = document.getElementsByClassName('needs-validation');
+    Array.prototype.filter.call(forms, function(form) {
+      form.addEventListener('submit', function(event) {
+        if (form.checkValidity() === false) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          // Scroll to first invalid field
+          var firstInvalid = form.querySelector(':invalid');
+          if (firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstInvalid.focus();
+          }
+        }
+        form.classList.add('was-validated');
+      }, false);
+    });
+
+    // Add smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+    });
+  }, false);
+})();
+</script>
+
+{% endblock %}

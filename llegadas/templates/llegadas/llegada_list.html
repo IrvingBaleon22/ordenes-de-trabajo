@@ -1,0 +1,143 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Lista de Llegadas{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-12">
+    <div class="card" style="border-radius: 15px; overflow: hidden;">
+      <div class="card-header text-white" style="background: linear-gradient(135deg, #1e3a5f 0%, #2d4a6f 100%); border-radius: 15px 15px 0 0;">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-truck-loading mr-2"></i>Lista de Llegadas
+          </h5>
+          <a href="{% url 'llegadas:llegada_create' %}" class="btn btn-light btn-sm" style="border-radius: 8px;">
+            <i class="fas fa-plus mr-1"></i> Nueva Llegada
+          </a>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover" style="border-radius: 10px; overflow: hidden;">
+            <thead>
+              <tr>
+                <th><i class="fas fa-hashtag mr-1"></i>ID</th>
+                <th><i class="fas fa-map-marker-alt mr-1"></i>Área Solicitante Req.</th>
+                <th><i class="fas fa-box mr-1"></i>Artículos</th>
+                <th><i class="fas fa-warehouse mr-1"></i>Almacén</th>
+                <th><i class="fas fa-ruler mr-1"></i>UM</th>
+                <th><i class="fas fa-sort-numeric-up mr-1"></i>Cantidad</th>
+                <th><i class="fas fa-calendar mr-1"></i>Llegada</th>
+                <th><i class="fas fa-comment mr-1"></i>Observaciones</th>
+                <th><i class="fas fa-cogs mr-1"></i>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for llegada in llegadas %}
+              <tr>
+                <td>
+                  <span class="badge badge-primary">
+                    <i class="fas fa-file-alt mr-1"></i>{{ llegada.id }}
+                  </span>
+                </td>
+                <td>
+                  <i class="fas fa-map-marked-alt text-muted mr-1"></i>
+                  {{ llegada.area_solicitante_req|truncatechars:20 }}
+                </td>
+                <td>
+                  <i class="fas fa-box text-muted mr-1"></i>
+                  {{ llegada.articulos|truncatechars:20 }}
+                </td>
+                <td>
+                  <i class="fas fa-warehouse text-muted mr-1"></i>
+                  {{ llegada.almacen|truncatechars:15 }}
+                </td>
+                <td>
+                  {% if llegada.estado == 'recibido' %}
+                  <span class="badge badge-success">
+                    <i class="fas fa-check mr-1"></i>{{ llegada.estado }}
+                  </span>
+                  {% elif llegada.estado == 'pendiente' %}
+                  <span class="badge badge-warning">
+                    <i class="fas fa-clock mr-1"></i>{{ llegada.estado }}
+                  </span>
+                  {% else %}
+                  <span class="badge badge-secondary">
+                    <i class="fas fa-times mr-1"></i>{{ llegada.estado }}
+                  </span>
+                  {% endif %}
+                </td>
+                <td>
+                  <i class="fas fa-sort-numeric-up text-muted mr-1"></i>
+                  {{ llegada.um }}
+                </td>
+                <td>
+                  <i class="fas fa-sort-numeric-up text-muted mr-1"></i>
+                  {{ llegada.cantidad }}
+                </td>
+                <td>
+                  <i class="fas fa-calendar-alt text-muted mr-1"></i>
+                  {{ llegada.llegada|date:"d/m/Y" }}
+                </td>
+                <td>
+                  <i class="fas fa-comment text-muted mr-1"></i>
+                  {{ llegada.observaciones|truncatechars:30 }}
+                </td>
+                <td>
+                  <div class="btn-group" role="group">
+                    <a href="{% url 'llegadas:llegada_edit' llegada.pk %}" class="btn btn-sm btn-warning" title="Editar">
+                      <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'llegadas:llegada_delete' llegada.pk %}" class="btn btn-sm btn-danger" title="Eliminar">
+                      <i class="fas fa-trash"></i>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="11" class="text-center py-4">
+                  <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                  <h5 class="text-muted">No hay llegadas registradas</h5>
+                  <p class="text-muted">Comience creando su primera llegada.</p>
+                  <a href="{% url 'llegadas:llegada_create' %}" class="btn btn-primary" style="border-radius: 10px;">
+                    <i class="fas fa-plus"></i> Crear Primera Llegada
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .card {
+    animation: fadeInUp 0.4s ease-out;
+  }
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .table tbody tr {
+    transition: all 0.2s ease;
+  }
+  .table tbody tr:hover {
+    background: rgba(30, 58, 95, 0.08);
+  }
+  .btn-group .btn {
+    border-radius: 8px !important;
+    margin: 0 2px;
+  }
+</style>
+{% endblock %}
+

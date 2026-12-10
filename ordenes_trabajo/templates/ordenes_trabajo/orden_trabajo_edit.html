@@ -1,0 +1,280 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Editar Orden de Trabajo{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Header -->
+        <div class="card mb-4">
+            <div class="card-body bg-gradient-primary text-white py-4">
+                <h2 class="mb-2"><i class="fas fa-edit mr-2"></i>Editar Orden de Trabajo</h2>
+                <p class="mb-0">Actualice la información de la orden de trabajo</p>
+            </div>
+        </div>
+
+        <form method="post" class="needs-validation" novalidate>
+            {% csrf_token %}
+
+            <!-- Información Básica -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-file-alt mr-2"></i>Información Básica</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form.empresa.id_for_label }}" class="font-weight-bold">
+                                    Empresa <span class="text-danger">*</span>
+                                </label>
+                                {{ form.empresa }}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form.titulo.id_for_label }}" class="font-weight-bold">
+                                    Título <span class="text-danger">*</span>
+                                </label>
+                                {{ form.titulo }}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form.tipo_trabajo.id_for_label }}" class="font-weight-bold">
+                                    Tipo de Trabajo <span class="text-danger">*</span>
+                                </label>
+                                {{ form.tipo_trabajo }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.descripcion.id_for_label }}" class="font-weight-bold">
+                            Descripción <span class="text-danger">*</span>
+                        </label>
+                        {{ form.descripcion }}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.area_solicitante.id_for_label }}" class="font-weight-bold">
+                            Área Solicitante <span class="text-danger">*</span>
+                        </label>
+                        {{ form.area_solicitante }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estado y Prioridad -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle mr-2"></i>Estado y Prioridad</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.estado.id_for_label }}" class="font-weight-bold">
+                                    Estado
+                                </label>
+                                {{ form.estado }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.prioridad.id_for_label }}" class="font-weight-bold">
+                                    Prioridad <span class="text-danger">*</span>
+                                </label>
+                                {{ form.prioridad }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fechas -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-calendar-alt mr-2"></i>Fechas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.fecha_inicio.id_for_label }}" class="font-weight-bold">
+                                    Fecha de Inicio <span class="text-danger">*</span>
+                                </label>
+                                {{ form.fecha_inicio }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.fecha_limite.id_for_label }}" class="font-weight-bold">
+                                    Fecha Límite <span class="text-danger">*</span>
+                                </label>
+                                {{ form.fecha_limite }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Asignación -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-user-cog mr-2"></i>Asignación</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.responsable.id_for_label }}" class="font-weight-bold">
+                                    Responsable/Técnico Asignado
+                                </label>
+                                {% if is_supervisor %}
+                                <input type="text" class="form-control" value="{{ orden.responsable.username|default:'No asignado' }}" readonly>
+                                {% else %}
+                                {{ form.responsable }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.supervisor.id_for_label }}" class="font-weight-bold">
+                                    Supervisor
+                                </label>
+                                {% if is_supervisor %}
+                                <input type="text" class="form-control" value="{{ orden.supervisor.username|default:'No asignado' }}" readonly>
+                                {% else %}
+                                {{ form.supervisor }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Equipo y Área de Trabajo -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-tools mr-2"></i>Equipo y Área de Trabajo</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.equipo.id_for_label }}" class="font-weight-bold">
+                                    Equipo
+                                </label>
+                                {% if is_supervisor %}
+                                <input type="text" class="form-control" value="{{ orden.equipo|default:'No especificado' }}" readonly>
+                                {% else %}
+                                {{ form.equipo }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.area_ejecutante.id_for_label }}" class="font-weight-bold">
+                                    Área Ejecutante
+                                </label>
+                                {% if is_supervisor %}
+                                <input type="text" class="form-control" value="{{ orden.area_ejecutante|default:'No especificada' }}" readonly>
+                                {% else %}
+                                {{ form.area_ejecutante }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.descripcion_trabajo.id_for_label }}" class="font-weight-bold">
+                            Descripción del Trabajo Realizado
+                        </label>
+                        {% if is_supervisor %}
+                        <textarea class="form-control" rows="4" readonly>{{ orden.descripcion_trabajo|default:'' }}</textarea>
+                        {% else %}
+                        {{ form.descripcion_trabajo }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Horas -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-clock mr-2"></i>Control de Horas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.horas_programadas.id_for_label }}" class="font-weight-bold">
+                                    Horas Programadas
+                                </label>
+                                {{ form.horas_programadas }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.horas_utilizadas.id_for_label }}" class="font-weight-bold">
+                                    Horas Utilizadas
+                                </label>
+                                <input type="number" class="form-control" value="{{ horas_utilizadas_calculadas|default:orden.horas_utilizadas }}" readonly>
+                                <small class="text-muted">Se calcula automáticamente desde las actividades registradas</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notas -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-sticky-note mr-2"></i>Notas Adicionales</h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        {{ form.notas }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <button type="submit" class="btn btn-primary btn-lg mr-2">
+                        <i class="fas fa-save mr-2"></i>Guardar Cambios
+                    </button>
+                    <a href="{% url 'ordenes_trabajo:orden_trabajo_detail' orden.pk %}" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-arrow-left mr-2"></i>Cancelar
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.form-control:focus, .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+</style>
+
+<script>
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+</script>
+{% endblock %}
+

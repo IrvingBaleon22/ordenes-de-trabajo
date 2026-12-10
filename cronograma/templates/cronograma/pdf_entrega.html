@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+{% load cron_tags %}
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Documento de Entrega - {{ orden.folio }}</title>
+    <style>
+body {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 11px;
+    line-height: 1.4;
+    margin: 0;
+    padding: 0;
+    color: #000;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+    border-bottom: 3px solid #000;
+    padding-bottom: 10px;
+}
+
+.header h1 {
+    margin: 0 0 5px 0;
+    font-size: 18px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.header h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: normal;
+    color: #333;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 15px;
+}
+
+th, td {
+    border: 1.5px solid #000;
+    padding: 8px 6px;
+    font-size: 10px;
+    vertical-align: top;
+}
+
+th {
+    background-color: #f0f0f0;
+    font-weight: bold;
+    text-align: center;
+    text-transform: uppercase;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.text-left {
+    text-align: left;
+}
+
+.bold {
+    font-weight: bold;
+}
+
+.tabla-principal {
+    margin-bottom: 20px;
+}
+
+.tabla-principal th {
+    background-color: #e8e8e8;
+    font-size: 11px;
+    padding: 12px 8px;
+}
+
+.tabla-principal td {
+    padding: 12px 8px;
+}
+
+.col-descripcion {
+    width: 50%;
+}
+
+.col-status {
+    width: 25%;
+}
+
+.col-horas {
+    width: 25%;
+}
+
+.control-horas {
+    margin: 20px 0;
+}
+
+.control-horas th:first-child {
+    background-color: #d0d0d0;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+    padding: 10px;
+}
+
+.tabla-fechas {
+    margin: 20px 0;
+}
+
+.tabla-fechas th {
+    background-color: #e8e8e8;
+    font-size: 9px;
+    padding: 8px 4px;
+}
+
+.tabla-fechas td {
+    padding: 8px 4px;
+    text-align: center;
+}
+
+.empresa-table {
+    margin: 15px 0;
+}
+
+.empresa-table th {
+    width: 25%;
+    background-color: #e8e8e8;
+    text-align: left;
+    padding: 10px 8px;
+}
+
+.empresa-table td {
+    width: 75%;
+    padding: 10px 8px;
+    font-weight: bold;
+}
+
+.tabla-actividades {
+    margin: 20px 0;
+}
+
+.tabla-actividades th {
+    background-color: #e8e8e8;
+    font-size: 9px;
+    padding: 6px 4px;
+}
+
+.tabla-actividades td {
+    padding: 6px 4px;
+    font-size: 9px;
+}
+
+.tabla-actividades .bold {
+    background-color: #f5f5f5;
+    font-weight: bold;
+}
+
+.firma-table {
+    margin-top: 30px;
+}
+
+.firma-table th {
+    background-color: #e8e8e8;
+    text-align: center;
+    padding: 15px 8px;
+    font-size: 10px;
+}
+
+.firma-cell {
+    height: 60px;
+    vertical-align: bottom;
+    padding: 10px;
+}
+
+.firma-line {
+    border-top: 2px solid #000;
+    padding-top: 5px;
+    text-align: center;
+    font-size: 9px;
+    margin-top: 20px;
+}
+
+.footer {
+    margin-top: 25px;
+    text-align: center;
+    font-size: 8px;
+    color: #666;
+    border-top: 1px solid #ccc;
+    padding-top: 10px;
+}
+
+.section-title {
+    font-weight: bold;
+    font-size: 12px;
+    margin: 20px 0 10px 0;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+@media print {
+    body {
+        margin: 0;
+        padding: 0;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>DOCUMENTO DE ENTREGA DE TRABAJOS</h1>
+        <h2>{{ orden.folio }} - {{ orden.titulo }}</h2>
+    </div>
+
+    <!-- Tabla principal: Descripción, Status, Horas Programadas -->
+    <table class="tabla-principal">
+        <tr>
+            <th class="col-descripcion">DESCRIPCIÓN DE LA ODT</th>
+            <th class="col-status">STATUS</th>
+            <th class="col-horas">HORAS PROGRAMADAS</th>
+        </tr>
+        <tr>
+            <td class="text-left">
+                <strong>Empresa:</strong> {{ orden.get_empresa_display|default:orden.empresa }}<br>
+                <strong>Equipo:</strong> {{ orden.equipo|default:"-" }}<br>
+                <strong>Área Solicitante:</strong> {{ orden.area_solicitante|default:"-" }}<br>
+                <strong>Área Ejecutante:</strong> {{ orden.area_ejecutante|default:"-" }}<br>
+                <strong>Descripción:</strong><br>
+                {{ orden.descripcion|truncatechars:250 }}
+            </td>
+            <td class="text-center">
+                {% if orden.estado == 'pendiente' %}<span class="bold">PENDIENTE</span>
+                {% elif orden.estado == 'en_proceso' %}<span class="bold">EN PROCESO</span>
+                {% elif orden.estado == 'completada' %}<span class="bold">COMPLETADA</span>
+                {% else %}<span class="bold">CANCELADA</span>{% endif %}
+            </td>
+            <td class="text-center">
+                <strong style="font-size: 12px;">{{ horas_programadas|floatformat:2 }} hrs</strong>
+            </td>
+        </tr>
+    </table>
+
+    <!-- Control de Horas -->
+    <div class="section-title">Control de Horas</div>
+    <table class="control-horas">
+        <tr>
+            <th colspan="4">CONTROL DE HORAS</th>
+        </tr>
+        <tr>
+            <th style="width: 25%;">HORAS PROGRAMADAS</th>
+            <th style="width: 25%;">HORAS UTILIZADAS</th>
+            <th style="width: 25%;">DESCRIPCIÓN</th>
+            <th style="width: 25%;">STATUS</th>
+        </tr>
+        <tr>
+            <td class="text-center bold">{{ horas_programadas|floatformat:2 }} hrs</td>
+            <td class="text-center bold">{{ horas_utilizadas|floatformat:2 }} hrs</td>
+            <td class="text-left">{{ orden.descripcion_trabajo|truncatechars:120|default:"-" }}</td>
+            <td class="text-center bold">
+                {% if orden.estado == 'pendiente' %}PENDIENTE
+                {% elif orden.estado == 'en_proceso' %}EN PROCESO
+                {% elif orden.estado == 'completada' %}COMPLETADA
+                {% else %}CANCELADA{% endif %}
+            </td>
+        </tr>
+    </table>
+
+    <!-- Tabla de fechas y horas -->
+    <table class="tabla-fechas">
+        <tr>
+            <th style="width: 20%;">FECHA EMISIÓN</th>
+            <th style="width: 20%;">HORAS</th>
+            <th style="width: 20%;">FECHA PROMETIDA</th>
+            <th style="width: 20%;">AREAS</th>
+            <th style="width: 20%;">FECHA ENTREGADO</th>
+        </tr>
+        <tr>
+            <td class="text-center">{{ orden.creado|date:"d/m/Y" }}</td>
+            <td class="text-center">{{ horas_utilizadas|floatformat:2 }} hrs</td>
+            <td class="text-center">{{ orden.fecha_limite|date:"d/m/Y" }}</td>
+            <td class="text-center">
+                {% for area in areas_involucradas %}{{ area.area }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}
+            </td>
+            <td class="text-center">________________</td>
+        </tr>
+    </table>
+
+    <!-- Tabla de empresa -->
+    <table class="empresa-table">
+        <tr>
+            <th>EMPRESA</th>
+            <td class="bold">
+                {% if orden.empresa == 'everest' %}EVEREST T{% else %}{{ orden.get_empresa_display|default:orden.empresa }}{% endif %}
+            </td>
+        </tr>
+    </table>
+
+    <!-- Tabla de actividades por área -->
+    <div class="section-title">Actividades por Área</div>
+    <table class="tabla-actividades">
+        <thead>
+            <tr>
+                <th style="width: 20%;">ÁREA</th>
+                <th style="width: 10%;">PROG</th>
+                <th style="width: 10%;">ACUM</th>
+                <th style="width: 10%;">% AVANCE</th>
+                <th style="width: 50%;">DESCRIPCIÓN DEL TRABAJO</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for area, acts in actividades_por_area.items %}
+            <tr>
+                <td class="bold">{{ area }}</td>
+                <td class="text-center">{{ horas_programadas|floatformat:2 }}</td>
+                <td class="text-center">{{ horas_por_area|get_item:area|floatformat:2 }}</td>
+                <td class="text-center">{{ avance_por_area|get_item:area|floatformat:1 }}%</td>
+                <td class="text-left">
+                    {% for act in acts %}
+                    <strong>{{ act.tecnico.username }}:</strong> {{ act.descripcion_trabajo|truncatechars:100 }}<br>
+                    {% endfor %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center">No hay actividades registradas</td>
+            </tr>
+            {% endfor %}
+            <tr class="bold">
+                <td class="text-center bold">TOTALES</td>
+                <td class="text-center bold">{{ horas_programadas|floatformat:2 }}</td>
+                <td class="text-center bold">{{ horas_utilizadas|floatformat:2 }}</td>
+                <td class="text-center bold">{{ porcentaje_avance|floatformat:1 }}%</td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Firmas -->
+    <table class="firma-table">
+        <tr>
+            <th style="width: 50%;">NOMBRE Y FIRMA DE QUIEN ENTREGA</th>
+            <th style="width: 50%;">NOMBRE Y FIRMA DE QUIEN RECIBE</th>
+        </tr>
+        <tr>
+            <td class="firma-cell">
+                <div class="firma-line">_______________________________</div>
+            </td>
+            <td class="firma-cell">
+                <div class="firma-line">_______________________________</div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="footer">
+        Documento generado el {{ fecha_actual }} - Sistema de Órdenes de Trabajo IUISA
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,66 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Crear Artículo{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-gradient-primary text-white">
+        <h5 class="card-title mb-0"><i class="fas fa-plus"></i> Crear Nuevo Artículo</h5>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.articulo_microsip.id_for_label }}">Artículo Microsip</label>
+                {{ form.articulo_microsip }}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.articulo.id_for_label }}">Artículo</label>
+                {{ form.articulo }}
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.empresa.id_for_label }}">Empresa</label>
+                {{ form.empresa }}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.linea.id_for_label }}">Línea</label>
+                {{ form.linea }}
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.um.id_for_label }}">U.M</label>
+                {{ form.um }}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.grupo.id_for_label }}">Grupo</label>
+                {{ form.grupo }}
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar Artículo</button>
+            <a href="{% url 'articulos:articulo_list' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

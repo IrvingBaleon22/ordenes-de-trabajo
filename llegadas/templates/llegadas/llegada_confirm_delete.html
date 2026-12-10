@@ -1,0 +1,60 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Eliminar Llegada{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-gradient-danger text-white">
+        <h5 class="card-title mb-0"><i class="fas fa-trash"></i> Eliminar Llegada</h5>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-danger">
+          <h4><i class="fas fa-exclamation-triangle"></i> ¿Está seguro de que desea eliminar esta llegada?</h4>
+          <p>Esta acción no se puede deshacer. Se eliminará permanentemente la llegada y todos sus datos asociados.</p>
+        </div>
+
+        <div class="card mb-4">
+          <div class="card-header">
+            <h6 class="card-title mb-0">Detalles de la Llegada a Eliminar</h6>
+          </div>
+          <div class="card-body">
+            <dl class="row">
+              <dt class="col-sm-3">Artículos:</dt>
+              <dd class="col-sm-9">{{ llegada.articulos }}</dd>
+
+              <dt class="col-sm-3">Área Solicitante Req.:</dt>
+              <dd class="col-sm-9">{{ llegada.area_solicitante_req }}</dd>
+
+              <dt class="col-sm-3">UM:</dt>
+              <dd class="col-sm-9">{{ llegada.um }}</dd>
+
+              <dt class="col-sm-3">Cantidad:</dt>
+              <dd class="col-sm-9">{{ llegada.cantidad }}</dd>
+
+              <dt class="col-sm-3">Llegada:</dt>
+              <dd class="col-sm-9">{{ llegada.llegada|date:"d/m/Y" }}</dd>
+
+              <dt class="col-sm-3">Fecha de Creación:</dt>
+              <dd class="col-sm-9">{{ llegada.creado|date:"d/m/Y H:i" }}</dd>
+            </dl>
+          </div>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="text-center">
+            <button type="submit" class="btn btn-danger btn-lg mr-3">
+              <i class="fas fa-trash mr-2"></i>Sí, Eliminar Llegada
+            </button>
+            <a href="{% url 'llegadas:llegada_list' %}" class="btn btn-secondary btn-lg">
+              <i class="fas fa-arrow-left mr-2"></i>Cancelar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

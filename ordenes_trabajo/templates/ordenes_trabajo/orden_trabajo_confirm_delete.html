@@ -1,0 +1,43 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Eliminar Orden de Trabajo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="fas fa-exclamation-triangle mr-2"></i>Confirmar Eliminación</h4>
+            </div>
+            <div class="card-body">
+                <p class="lead">¿Está seguro de eliminar la siguiente orden de trabajo?</p>
+                
+                <div class="alert alert-warning">
+                    <h5>{{ orden.titulo }}</h5>
+                    <p class="mb-0"><strong>Área:</strong> {{ orden.area_solicitante }}</p>
+                    <p class="mb-0"><strong>Estado:</strong> {{ orden.get_estado_display }}</p>
+                    <p class="mb-0"><strong>Prioridad:</strong> {{ orden.get_prioridad_display }}</p>
+                </div>
+                
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <strong>Warning:</strong> Esta acción no se puede deshacer. Todos los repuestos y archivos adjuntos también serán eliminados.
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-trash mr-2"></i>Sí, Eliminar
+                        </button>
+                        <a href="{% url 'ordenes_trabajo:orden_trabajo_detail' orden.pk %}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-arrow-left mr-2"></i>Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,114 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Actualizar Horas Programadas{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-12">
+    <div class="card" style="border-radius: 15px; overflow: hidden;">
+      <div class="card-header text-white" style="background: linear-gradient(135deg, #1e3a5f 0%, #2d4a6f 100%); border-radius: 15px 15px 0 0;">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-clock mr-2"></i>Actualizar Horas Programadas
+          </h5>
+          <a href="{% url 'ordenes_trabajo:orden_trabajo_detail' orden.pk %}" class="btn btn-light btn-sm" style="border-radius: 8px;">
+            <i class="fas fa-arrow-left mr-1"></i> Volver
+          </a>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-8 mx-auto">
+            <div class="alert alert-info" role="alert">
+              <i class="fas fa-info-circle mr-2"></i>
+              <strong>Nota:</strong> Solo el técnico asignado puede actualizar las horas programadas para esta orden de trabajo.
+            </div>
+
+            <div class="card border-primary">
+              <div class="card-header bg-primary text-white">
+                <h6 class="card-title mb-0">
+                  <i class="fas fa-file-alt mr-2"></i>Orden de Trabajo: {{ orden.folio }}
+                </h6>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6">
+                    <p><strong>Título:</strong> {{ orden.titulo }}</p>
+                    <p><strong>Estado:</strong>
+                      <span class="badge badge-{% if orden.estado == 'completada' %}success{% elif orden.estado == 'en_proceso' %}primary{% elif orden.estado == 'cancelada' %}danger{% else %}warning{% endif %}">
+                        {{ orden.get_estado_display }}
+                      </span>
+                    </p>
+                  </div>
+                  <div class="col-md-6">
+                    <p><strong>Técnico Asignado:</strong> {{ orden.responsable.get_full_name|default:orden.responsable.username }}</p>
+                    <p><strong>Horas Utilizadas:</strong> {{ orden.horas_utilizadas }} horas</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <form method="post" class="mt-4">
+              {% csrf_token %}
+
+              <div class="form-group">
+                <label for="{{ form.horas_programadas.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-clock text-primary mr-1"></i>Horas Programadas
+                </label>
+                <div class="input-group">
+                  {{ form.horas_programadas }}
+                  <div class="input-group-append">
+                    <span class="input-group-text">horas</span>
+                  </div>
+                </div>
+                {% if form.horas_programadas.errors %}
+                  <div class="text-danger mt-1">
+                    {% for error in form.horas_programadas.errors %}
+                      <small>{{ error }}</small>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+                <small class="form-text text-muted">
+                  Indique el tiempo estimado en horas para completar esta orden de trabajo.
+                </small>
+              </div>
+
+              <div class="form-group text-center mt-4">
+                <button type="submit" class="btn btn-primary btn-lg" style="border-radius: 10px; padding: 12px 30px;">
+                  <i class="fas fa-save mr-2"></i>Actualizar Horas Programadas
+                </button>
+                <a href="{% url 'ordenes_trabajo:orden_trabajo_detail' orden.pk %}" class="btn btn-secondary btn-lg ml-2" style="border-radius: 10px; padding: 12px 30px;">
+                  <i class="fas fa-times mr-2"></i>Cancelar
+                </a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .card {
+    animation: fadeInUp 0.4s ease-out;
+  }
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  }
+  .badge {
+    font-size: 0.85em;
+  }
+</style>
+{% endblock %}

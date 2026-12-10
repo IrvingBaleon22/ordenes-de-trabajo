@@ -1,0 +1,1315 @@
+# 📋 DOCUMENTACIÓN TÉCNICA COMPLETA DEL SISTEMA
+
+## Sistema de Gestión de Órdenes de Trabajo IUISA
+
+**Versión:** 1.0.0  
+**Fecha:** 2024  
+**Desarrollado con:** Django 4.x + Bootstrap 5
+
+---
+
+## 1. ESTRUCTURA GENERAL DEL PROYECTO
+
+```
+ORDENES DE TRABAJO/
+├── core/                    # Configuración principal de Django
+│   ├── __init__.py
+│   ├── settings.py          # Configuración principal
+│   ├── urls.py              # URLs principales
+│   ├── wsgi.py              # WSGI config
+│   ├── asgi.py              # ASGI config
+│   ├── local_settings.py    # Configuración local
+│   └── management/          # Comandos de gestión
+│
+├── home/                    # Aplicación de inicio y autenticación
+│   ├── models.py            # Modelos de usuario
+│   ├── views.py             # Vistas principales
+│   ├── forms.py             # Formularios de usuario
+│   ├── urls.py              # URLs de home
+│   ├── admin.py             # Configuración admin
+│   └── templates/           # Plantillas de home
+│
+├── ordenes_trabajo/         # Módulo principal de órdenes de trabajo
+│   ├── models.py            # Modelos de ODT
+│   ├── views.py             # Vistas de ODT
+│   ├── forms.py             # Formularios de ODT
+│   ├── urls.py              # URLs de ODT
+│   ├── admin.py             # Configuración admin
+│   └── templates/           # Plantillas de ODT
+│
+├── consulta/                # Módulo de consultas
+│   ├── models.py            # Modelos de consultas
+│   ├── views.py             # Vistas de consultas
+│   ├── forms.py             # Formularios de consultas
+│   ├── urls.py              # URLs de consultas
+│   └── templates/           # Plantillas de consultas
+│
+├── articulos/               # Módulo de artículos
+│   ├── models.py            # Modelos de artículos
+│   ├── views.py             # Vistas de artículos
+│   ├── forms.py             # Formularios de artículos
+│   ├── urls.py              # URLs de artículos
+│   └── templates/           # Plantillas de artículos
+│
+├── llegadas/                # Módulo de llegadas/recepciones
+│   ├── models.py            # Modelos de llegadas
+│   ├── views.py             # Vistas de llegadas
+│   ├── forms.py             # Formularios de llegadas
+│   ├── urls.py              # URLs de llegadas
+│   └── templates/           # Plantillas de llegadas
+│
+├── cronograma/              # Módulo de cronograma
+│   ├── models.py            # Modelos de cronograma
+│   ├── views.py             # Vistas de cronograma
+│   ├── urls.py              # URLs de cronograma
+│   └── templatetags/        # Template tags
+│
+├── templates/               # Plantillas base y layouts
+│   ├── layouts/
+│   ├── pages/
+│   └── registration/
+│
+├── static/                  # Archivos estáticos
+├── media/                   # Archivos subidos por usuarios
+├── ssl_certs/               # Certificados SSL
+├── nginx/                   # Configuración Nginx
+├── helpers/                 # Utilidades helper
+└── manage.py                # Script de gestión Django
+```
+
+---
+
+## 2. APLICACIÓN CORE (Configuración Principal)
+
+### 2.1 settings.py - Configuración Principal
+
+Este archivo contiene toda la configuración del proyecto Django:
+
+#### Configuración Base
+```
+python
+BASE_DIR = Path(__file__).resolve().parent.parent
+```
+- Define el directorio base del proyecto
+
+#### Configuración de Seguridad
+```
+python
+SECRET_KEY = os.environ.get("SECRET_KEY")
+DEBUG = os.environ.get("DEBUG", True)
+```
+- `SECRET_KEY`: Clave secreta para sesiones y cifrado
+- `DEBUG`: Modo de depuración (False en producción)
+
+#### Hosts Permitidos
+```
+python
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", "192.168.21.189", ...]
+```
+- Lista de hosts/IPs permitidos para acceder al sistema
+
+#### Aplicaciones Instaladas
+```
+python
+INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "home",
+    "consulta",
+    "llegadas",
+    "articulos",
+    "ordenes_trabajo",
+    "cronograma",
+]
+```
+
+#### Middleware (Orden de ejecución)
+```
+python
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+```
+
+#### Configuración de Base de Datos
+- Soporta SQLite (desarrollo) y PostgreSQL (producción)
+- Lee credenciales de variables de entorno
+
+#### Configuración de Archivos Estáticos y Media
+```
+python
+STATIC_URL = "/static/"
+MEDIA_URL = "/media/"
+```
+
+#### Configuración Regional
+```
+python
+LANGUAGE_CODE = "es"
+TIME_ZONE = "America/Mexico_City"
+```
+
+#### Configuración de Email
+```
+python
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_HOST_USER = 'soporte.ti@iuisa.com.mx'
+```
+
+---
+
+## 3. APLICACIÓN HOME (Inicio y Autenticación)
+
+### 3.1 models.py - Modelos
+
+#### UserProfile
+```
+python
+class UserProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+```
+- Perfil de usuario extendido
+- Relación uno a uno con el modelo User de Django
+
+### 3.2 views.py - Vistas
+
+#### index(request)
+- **Descripción:** Vista principal del dashboard
+- **Funcionalidad:**
+  - Muestra estadísticas de órdenes de trabajo
+  - Lista órdenes recientes
+  - Muestra órdenes próximas a vencer
+  - Filtros por estado (pendiente, en_proceso, completada, cancelada)
+- **Requiere:** Autenticación
+
+#### about(request)
+- **Descripción:** Página informativa sobre el sistema
+
+#### contact(request)
+- **Descripción:** Página de contacto
+
+#### pricing(request)
+- **Descripción:** Página de precios (funcionalidad futura)
+
+#### profile(request)
+- **Descripción:** Gestión del perfil de usuario
+- **Funcionalidad:**
+  - Editar nombre, apellido, email
+  - Cambiar contraseña
+  - Ver grupos y permisos del usuario
+  - Ver fecha de registro y último inicio de sesión
+
+### 3.3 forms.py - Formularios
+
+#### UserProfileForm
+- **Campos:** first_name, last_name, email
+- **Widget:** form-control de Bootstrap
+
+#### CustomPasswordChangeForm
+- Hereda de PasswordChangeForm
+- Añade clases CSS para styling
+
+---
+
+## 4. APLICACIÓN ORDENES DE TRABAJO (Módulo Principal)
+
+### 4.1 models.py - Modelos de Datos
+
+#### OrdenTrabajo (Modelo Principal)
+
+El modelo central del sistema con los siguientes campos:
+
+##### Campos de Identificación
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| folio | CharField(20) | Folio auto-generado único (ej: ODT-01EEP) |
+| empresa | CharField(100) | Empresa (EEP, FRANPOR, BQ PHARMA) |
+| titulo | CharField(255) | Título de la orden |
+| descripcion | TextField | Descripción del trabajo requerido |
+
+##### Campos de Clasificación
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| area_solicitante | CharField(100) | Área que solicita el trabajo |
+| prioridad | CharField(20) | Alta, Media, Baja |
+| estado | CharField(20) | Pendiente, En Proceso, Completada, Cancelada |
+| tipo_trabajo | CharField(50) | Preventivo, Correctivo, Predictivo, Mejora, Instalación, Revisión, Otro |
+
+##### Campos de Fechas
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| fecha_inicio | DateTimeField | Fecha de inicio programada |
+| fecha_limite | DateTimeField | Fecha límite de ejecución |
+| creado | DateTimeField | Fecha de creación (auto_now_add) |
+| modificado | DateTimeField | Última modificación (auto_now) |
+
+##### Campos de Responsables
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| responsable | ForeignKey(User) | Técnico asignado al trabajo |
+| supervisor | ForeignKey(User) | Supervisor que aprueba la orden |
+| creado_por | CharField(255) | Usuario que creó la orden |
+| modificado_por | CharField(255) | Usuario que modificó por última vez |
+
+##### Campos de Ejecución
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| area_ejecutante | CharField(255) | Área que ejecuta el trabajo |
+| equipo | CharField(255) | Equipo asociado al trabajo |
+| descripcion_trabajo | TextField | Descripción del trabajo realizado |
+| horas_programadas | DecimalField | Horas estimadas |
+| horas_utilizadas | DecimalField | Horas realmente utilizadas |
+
+##### Campos de Temporizador
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| temporizador_estado | CharField(20) | Detenido, En Marcha, Pausado |
+| temporizador_inicio | DateTimeField | Momento de inicio del temporizador |
+| temporizador_acumulado | IntegerField | Tiempo acumulado en segundos |
+
+##### Campos de Firmas
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| firma_tecnico | CharField(255) | Firma digital del técnico |
+| fecha_firma_tecnico | DateTimeField | Fecha de firma del técnico |
+| firma_supervisor | CharField(255) | Firma digital del supervisor |
+| fecha_firma_supervisor | DateTimeField | Fecha de firma del supervisor |
+| firma_usuario_conformidad | CharField(255) | Firma de conformidad del usuario |
+| nombre_usuario_conformidad | CharField(255) | Nombre del usuario que autoriza |
+| firma_area_ejecutante | CharField(255) | Firma del área ejecutante |
+| nombre_area_ejecutante | CharField(255) | Nombre del área ejecutante |
+
+##### Campos de Revisión
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| estado_revision | CharField(20) | Sin Revisar, Aprobada, Redirigida, Cancelada |
+| area_redirigida | CharField(255) | Área a la que se redirige |
+| motivo_redireccion | TextField | Motivo de redirección |
+| revisado_por | CharField(255) | Supervisor que revisó |
+| fecha_revision | DateTimeField | Fecha de revisión |
+
+##### Métodos del Modelo
+```
+python
+def save(self, *args, **kwargs):
+    # Genera automáticamente el folio si no existe
+    # Formato: ODT-{NUM:02d}{CODIGO_EMPRESA}
+```
+
+#### Repuesto
+```
+python
+class Repuesto(models.Model):
+    orden_trabajo = ForeignKey(OrdenTrabajo)
+    descripcion = CharField(255)
+    cantidad = PositiveIntegerField
+    costo_unitario = DecimalField(10,2)
+    costo_total = DecimalField(10,2)  # Calculado automáticamente
+```
+- **Relación:** Many-to-One con OrdenTrabajo
+- **Método save():** Calcula automáticamente costo_total = cantidad * costo_unitario
+
+#### AdjuntoOrden
+```
+python
+class AdjuntoOrden(models.Model):
+    orden_trabajo = ForeignKey(OrdenTrabajo)
+    archivo = FileField(upload_to='ordenes_trabajo/adjuntos/')
+    descripcion = CharField(255)
+    subido_por = ForeignKey(User)
+    subido_en = DateTimeField(auto_now_add=True)
+```
+- Gestiona archivos adjuntos en las órdenes
+
+#### HistorialEstado
+```
+python
+class HistorialEstado(models.Model):
+    orden_trabajo = ForeignKey(OrdenTrabajo)
+    estado_anterior = CharField(50)
+    estado_nuevo = CharField(50)
+    cambiado_por = ForeignKey(User)
+    cambiado_en = DateTimeField(auto_now_add=True)
+    notas = TextField
+```
+- Auditoría de cambios de estado
+
+#### ActividadOrden
+```
+python
+class ActividadOrden(models.Model):
+    orden_trabajo = ForeignKey(OrdenTrabajo)
+    descripcion = TextField
+    realizado_por = ForeignKey(User)
+    fecha_registro = DateTimeField(auto_now_add=True)
+```
+- Registro de actividades realizadas
+
+#### AreaInvolucrada
+```
+python
+class AreaInvolucrada(models.Model):
+    orden_trabajo = ForeignKey(OrdenTrabajo)
+    area = CharField(100)
+```
+- Áreas participantes en la orden
+
+#### ActividadArea
+```
+python
+class ActividadArea(models.Model):
+    orden_trabajo = ForeignKey(OrdenTrabajo)
+    area_ejecutante = CharField(100)
+    tecnico = ForeignKey(User)
+    descripcion_trabajo = TextField
+    horas_trabajadas = DecimalField(5,2)
+    fecha_registro = DateTimeField(auto_now_add=True)
+    fecha_actualizacion = DateTimeField(auto_now=True)
+```
+- Registro de trabajo por área y técnico
+
+#### HorasPorArea
+```
+python
+class HorasPorArea(models.Model):
+    orden_trabajo = ForeignKey(OrdenTrabajo)
+    area = CharField(100)
+    horas_programadas = DecimalField(5,2)
+```
+- Horas programadas por cada área
+
+---
+
+### 4.2 forms.py - Formularios
+
+#### OrdenTrabajoForm
+
+**Campos del formulario:**
+- titulo, descripcion, empresa, area_solicitante
+- prioridad, estado, tipo_trabajo
+- fecha_inicio, fecha_limite
+- responsable (técnico asignado)
+- supervisor
+- area_ejecutante (selección única)
+- areas_ejecutantes (selección múltiple con checkboxes)
+- equipo, descripcion_trabajo, notas
+
+**Widgets personalizados:**
+- Fechas: DateTimeInput con type='datetime-local'
+- Textareas: Con rows configurables y placeholders
+- Selects: Con clase 'form-control' de Bootstrap
+
+**Métodos:**
+- `__init__()`: Configura querysets, establece campos requeridos, carga áreas existentes en edición
+- `save()`: Guarda la orden y las áreas ejecutantes relacionadas
+
+#### RepuestoForm
+- descripcion, cantidad, costo_unitario
+- Cálculo automático de costo_total
+
+#### AdjuntoOrdenForm
+- archivo (FileField con accept para PDF, imágenes, documentos)
+- descripcion
+
+#### EstadoChangeForm
+- nuevo_estado (select con choices)
+- notas (textarea opcional)
+
+#### RevisionForm (Para supervisores)
+- accion: Aprobar, Redirigir, Cancelar
+- area_redirigida (solo si accion == 'redirigida')
+- motivo (requerido)
+
+#### ActividadAreaForm
+- area_ejecutante, descripcion_trabajo, horas_trabajadas
+- Área ejecutante deshabilitada en edición
+
+#### HorasProgramadasForm
+- Solo campo: horas_programadas
+
+---
+
+### 4.3 views.py - Vistas (Lógica de Negocio)
+
+#### Funciones de Permisos
+
+##### puede_acceder_orden(user, orden)
+- **Retorna:** True si el usuario puede ver la orden
+- **Condiciones:**
+  - Es administrador (superuser)
+  - Es supervisor (grupo)
+  - Es el creador de la orden
+  - Es el responsable asignado
+
+##### puede_editar_orden(user, orden)
+- **Retorna:** True si el usuario puede editar
+- **Condiciones:** Admin, creador o responsable
+
+##### puede_eliminar_orden(user, orden)
+- **Retorna:** True si el usuario puede eliminar
+- **Condiciones:** Solo admin o creador
+
+##### puede_cambiar_estado(user, orden)
+- **Retorna:** True si puede cambiar estado
+- **Condiciones:** Admin, supervisor, creador o responsable
+
+---
+
+#### Vistas Principales
+
+##### orden_trabajo_dashboard(request)
+**Descripción:** Dashboard principal con estadísticas
+
+**Estadísticas calculadas:**
+- Total de órdenes
+- Órdenes por estado (pendiente, en_proceso, completada, cancelada)
+- Órdenes por prioridad (alta, media, baja)
+- Órdenes próximas a vencer (próximos 7 días)
+- Órdenes vencidas
+- Órdenes pendientes de revisión
+
+**Notificaciones por rol:**
+- Supervisores: Nuevas ODTs pendientes de revisión
+- Técnicos: ODTs asignadas a ellos
+- Administradores: Cambios de estado en sus ODTs
+- Todos: ODTs próximas a vencer
+
+**Datos de rendimiento de técnicos (solo supervisores/admin):**
+- Total de ODTs por técnico
+- Completadas, en proceso, pendientes
+- Horas trabajadas totales y de la semana
+
+---
+
+##### orden_trabajo_list(request)
+**Descripción:** Lista de órdenes con filtros
+
+**Filtros disponibles:**
+- estado (pendiente, en_proceso, completada, cancelada)
+- prioridad (alta, media, baja)
+- search (búsqueda en título, descripción, área)
+
+**Lógica de permisos por rol:**
+- Admin/Supervisor: Todas las órdenes
+- Usuario: Solo las que creó
+- Técnico: Las asignadas o que creó
+
+---
+
+##### orden_trabajo_detail(request, pk)
+**Descripción:** Detalle completo de una orden
+
+**Datos mostrados:**
+- Información de la orden
+- Repuestos asociados
+- Archivos adjuntos
+- Historial de estados
+- Actividades registradas
+- Áreas involucradas
+- Actividades por área con horas
+
+---
+
+##### orden_trabajo_create(request)
+**Descripción:** Crear nueva orden de trabajo
+
+**Proceso:**
+1. Valida el formulario
+2. Asigna creado_por = usuario actual
+3. Genera folio automáticamente
+4. Crea historial inicial
+5. Redirige al detalle
+
+---
+
+##### orden_trabajo_edit(request, pk)
+**Descripción:** Editar orden existente
+
+**Restricciones:**
+- Supervisores no pueden editar (solo consultar)
+- Verifica permisos con puede_editar_orden()
+
+---
+
+##### orden_trabajo_delete(request, pk)
+**Descripción:** Eliminar orden
+
+**Restricciones:**
+- Solo creador o admin pueden eliminar
+
+---
+
+##### orden_trabajo_update_status(request, pk)
+**Descripción:** Cambiar estado de la orden
+
+**Proceso:**
+1. Guarda estado anterior
+2. Actualiza estado nuevo
+3. Crea registro en HistorialEstado
+
+---
+
+##### orden_trabajo_revisar(request, pk)
+**Descripción:** Revisión de ODT por supervisor
+
+**Acciones disponibles:**
+- Aprobar: Marca como aprobada
+- Redirigir: Envía a otra área con motivo
+- Cancelar: Cancela la orden con motivo
+
+---
+
+##### ordenes_pendientes_revision(request)
+**Descripción:** Lista de ODTs pendientes de revisión
+
+---
+
+#### Vistas de Repuestos y Adjuntos
+
+##### agregar_repuesto(request, pk)
+##### eliminar_repuesto(request, pk, repuesto_id)
+##### agregar_adjunto(request, pk)
+##### eliminar_adjunto(request, pk, adjunto_id)
+
+---
+
+#### Vistas de Exportación
+
+##### orden_trabajo_export_excel(request)
+**Descripción:** Exporta todas las ODTs a Excel
+
+**Restricciones:** Solo administradores
+
+**Campos exportados:**
+- Folio, Título, Empresa, Área Solicitante
+- Prioridad, Estado, Fechas
+- Técnico Asignado, Creado Por, Fecha de Creación
+
+---
+
+#### Vistas de Temporizador
+
+##### temporizador_iniciar(request, pk)
+- Inicia el temporizador
+- Registra tiempo de inicio
+
+##### temporizador_pausar(request, pk)
+- Pausa el temporizador
+- Acumula tiempo transcurrido
+
+##### temporizador_detener(request, pk)
+- Detiene el temporizador
+- Convierte segundos a horas decimales
+- Actualiza horas_utilizadas
+
+---
+
+#### Vistas de Actividades
+
+##### agregar_actividad(request, pk)
+- Registra una actividad general
+
+##### agregar_area_involucrada(request, pk)
+- Añade un área involucrada
+
+##### agregar_actividad_area(request, pk)
+- Registra trabajo por área y técnico
+- Actualiza horas automáticamente
+
+##### editar_actividad_area(request, pk, actividad_id)
+- Edita trabajo registrado
+- Verifica permisos (técnico o supervisor)
+
+##### eliminar_actividad_area(request, pk, actividad_id)
+- Elimina trabajo registrado
+
+---
+
+#### Funciones Auxiliares
+
+##### _actualizar_horas_orden(orden)
+- Suma todas las horas de actividades por área
+- Actualiza el campo horas_utilizadas
+
+---
+
+### 4.4 urls.py - Rutas
+
+```
+python
+# Lista y dashboard
+path('', views.orden_trabajo_list, name='orden_trabajo_list')
+path('dashboard/', views.orden_trabajo_dashboard, name='orden_trabajo_dashboard')
+
+# CRUD
+path('create/', views.orden_trabajo_create, name='orden_trabajo_create')
+path('<int:pk>/', views.orden_trabajo_detail, name='orden_trabajo_detail')
+path('<int:pk>/edit/', views.orden_trabajo_edit, name='orden_trabajo_edit')
+path('<int:pk>/delete/', views.orden_trabajo_delete, name='orden_trabajo_delete')
+
+# Estado
+path('<int:pk>/update_status/', views.orden_trabajo_update_status, name='orden_trabajo_update_status')
+
+# Revisión
+path('<int:pk>/revisar/', views.orden_trabajo_revisar, name='orden_trabajo_revisar')
+path('revision/', views.ordenes_pendientes_revision, name='ordenes_pendientes_revision')
+
+# Repuestos
+path('<int:pk>/agregar_repuesto/', views.agregar_repuesto, name='agregar_repuesto')
+path('<int:pk>/eliminar_repuesto/<int:repuesto_id>/', views.eliminar_repuesto, name='eliminar_repuesto')
+
+# Adjuntos
+path('<int:pk>/agregar_adjunto/', views.agregar_adjunto, name='agregar_adjunto')
+path('<int:pk>/eliminar_adjunto/<int:adjunto_id>/', views.eliminar_adjunto, name='eliminar_adjunto')
+
+# Exportar
+path('export/excel/', views.orden_trabajo_export_excel, name='orden_trabajo_export_excel')
+
+# Temporizador
+path('<int:pk>/temporizador/iniciar/', views.temporizador_iniciar, name='temporizador_iniciar')
+path('<int:pk>/temporizador/pausar/', views.temporizador_pausar, name='temporizador_pausar')
+path('<int:pk>/temporizador/detener/', views.temporizador_detener, name='temporizador_detener')
+
+# Horas y Actividades
+path('<int:pk>/guardar_horas/', views.guardar_horas, name='guardar_horas')
+path('<int:pk>/agregar_actividad/', views.agregar_actividad, name='agregar_actividad')
+
+# Áreas
+path('<int:pk>/agregar_area/', views.agregar_area_involucrada, name='agregar_area_involucrada')
+path('<int:pk>/eliminar_area/<int:area_id>/', views.eliminar_area_involucrada, name='eliminar_area_involucrada')
+
+# Actividades por Área
+path('<int:pk>/agregar_actividad_area/', views.agregar_actividad_area, name='agregar_actividad_area')
+path('<int:pk>/editar_actividad_area/<int:actividad_id>/', views.editar_actividad_area, name='editar_actividad_area')
+path('<int:pk>/eliminar_actividad_area/<int:actividad_id>/', views.eliminar_actividad_area, name='eliminar_actividad_area')
+
+# Datos técnicos
+path('<int:pk>/actualizar_datos_tecnico/', views.actualizar_datos_tecnico, name='actualizar_datos_tecnico')
+path('<int:pk>/actualizar_horas_programadas/', views.actualizar_horas_programadas, name='actualizar_horas_programadas')
+path('<int:pk>/actualizar_horas_area/', views.actualizar_horas_area, name='actualizar_horas_area')
+```
+
+---
+
+## 5. APLICACIÓN CONSULTA (Módulo de Consultas)
+
+### 5.1 models.py - Modelos
+
+#### Consulta
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| title | CharField(255) | Título de la consulta |
+| empresa | CharField(255) | Empresa solicitante |
+| area_solicitante | CharField(255) | Área que solicita |
+| usuario_solicitante | CharField(255) | Usuario que hace la solicitud |
+| motivo | TextField | Motivo de la consulta |
+| estado | CharField(100) | Estado de la consulta |
+| flag_estado | CharField(50) | Bandera de estado |
+| id_doc | CharField(100) | ID único del documento |
+| tipo_doc | CharField(100) | Tipo de documento |
+| folio_doc | CharField(100) | Folio del documento |
+| fecha_emision | DateTimeField | Fecha de emisión |
+| prioridad | CharField(50) | Prioridad |
+| fecha_recibo | DateTimeField | Fecha de recibo |
+| recibida_por | CharField(255) | Usuario que recibió |
+| fecha_termino | DateTimeField | Fecha de término |
+| depto_destinado | CharField(255) | Departamento destinado |
+| no_cc | CharField(100) | Número de centro de costo |
+| centro_costo | CharField(100) | Centro de costo |
+| creado_por | CharField(255) | Usuario que creó |
+| situacion_req | TextField | Situación requerida |
+| modificado_por | CharField(255) | Último modificador |
+| autorizador_1 | CharField(255) | Primer autorizador |
+| cargo_1 | CharField(255) | Cargo del primer autorizador |
+| firma_digital_1 | CharField(255) | Firma digital 1 |
+| nombre_autorizador_1 | CharField(255) | Nombre del autorizador 1 |
+| autorizador_2 | CharField(255) | Segundo autorizador |
+| cargo_2 | CharField(255) | Cargo del segundo autorizador |
+| firma_digital_2 | CharField(255) | Firma digital 2 |
+| nombre_autorizador_2 | CharField(255) | Nombre del autorizador 2 |
+| excel_file | FileField | Archivo Excel relacionado |
+
+#### Comment
+```
+python
+class Comment(models.Model):
+    consulta = ForeignKey(Consulta)
+    user = ForeignKey(User)
+    text = TextField
+    created_at = DateTimeField(auto_now_add=True)
+```
+- Sistema de comentarios en consultas
+
+#### PurchaseItem
+```
+python
+class PurchaseItem(models.Model):
+    consulta = ForeignKey(Consulta)
+    description = CharField(255)
+    quantity = PositiveIntegerField
+    unit_price = DecimalField(10,2)
+    total_price = DecimalField(10,2)  # Calculado: quantity * unit_price
+```
+- Partidas de compra relacionadas con consultas
+
+#### DocumentAttachment
+```
+python
+class DocumentAttachment(models.Model):
+    consulta = ForeignKey(Consulta)
+    file = FileField(upload_to='documents/')
+    uploaded_by = ForeignKey(User)
+    uploaded_at = DateTimeField(auto_now_add=True)
+```
+- Adjuntos de documentos
+
+**Propiedad:**
+- file_exists: Verifica si el archivo físico existe
+
+#### StatusChangeHistory
+```
+python
+class StatusChangeHistory(models.Model):
+    consulta = ForeignKey(Consulta)
+    old_status = CharField(100)
+    new_status = CharField(100)
+    changed_by = ForeignKey(User)
+    changed_at = DateTimeField(auto_now_add=True)
+    notes = TextField
+```
+- Historial de cambios de estado
+
+---
+
+### 5.2 views.py - Vistas
+
+#### consulta_list(request)
+- Lista todas las consultas
+
+#### consulta_detail(request, pk)
+- Muestra detalle de una consulta
+- Carga comentarios, items de compra, adjuntos
+
+#### consulta_create(request)
+- Crea nueva consulta
+- Procesa archivo Excel si se adjunta
+
+#### add_comment(request, pk)
+- Agrega comentario a una consulta
+
+#### add_purchase_item(request, pk)
+- Agrega partida de compra
+
+#### add_attachment(request, pk)
+- Agrega documento adjunto
+
+#### consulta_edit(request, pk)
+- Edita consulta existente
+- Actualiza modificado_por
+
+#### consulta_delete(request, pk)
+- Elimina consulta
+
+#### consulta_update_status(request, pk)
+- Cambia estado de la consulta
+- Crea historial de cambio
+
+#### consulta_tracking(request)
+- Muestra todas las consultas con historial de estados
+
+---
+
+### 5.3 forms.py - Formularios
+
+#### ConsultaForm
+- Excluye: creado_por, recibida_por, modificado_por, creado, modificado
+- Widgets: DateTimeInput para fechas
+
+#### CommentForm
+- Campo: text (textarea)
+
+#### PurchaseItemForm
+- Campos: description, quantity, unit_price
+
+#### DocumentAttachmentForm
+- Campo: file
+
+#### StatusChangeForm
+- new_status: activa, pendiente, completada, cancelada
+- notes: Textarea opcional
+
+---
+
+## 6. APLICACIÓN ARTÍCULOS (Gestión de Artículos)
+
+### 6.1 models.py - Modelos
+
+#### Articulo
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| empresa | CharField(100) | Empresa |
+| linea | CharField(100) | Línea de producto |
+| articulo_microsip | CharField(100) | Código único en Microsip |
+| articulo | CharField(200) | Nombre del artículo |
+| um | CharField(50) | Unidad de medida |
+| grupo | CharField(100) | Grupo al que pertenece |
+
+- **unique:** articulo_microsip (no se puede repetir)
+
+---
+
+## 7. APLICACIÓN LLEGADAS (Recepciones)
+
+### 7.1 models.py - Modelos
+
+#### Llegada
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| area_solicitante_req | CharField(255) | Área solicitante |
+| articulos | CharField(255) | Artículos recibidos |
+| almacen | CharField(100) | Almacén de destino |
+| estado | CharField(50) | Estado de la llegada |
+| um | CharField(50) | Unidad de medida |
+| cantidad | PositiveIntegerField | Cantidad recibida |
+| llegada | DateField | Fecha de llegada |
+| observaciones | TextField | Observaciones |
+
+#### Opciones de Almacén
+- Almacén Refacciones Tecomitl
+- Almacén FLA Materia Prima
+- Almacén EEP
+- Almacén Excorena
+- Almacén San Francisco
+- Almacén Cuarentena Tecomitl
+
+#### Opciones de Estado
+- Pendiente
+- En Tránsito
+- Recibido
+- En Proceso
+- Entregado
+
+---
+
+## 8. APLICACIÓN CRONOGRAMA
+
+### 8.1 models.py
+- Actualmente vacío (reservado para desarrollo futuro)
+
+---
+
+## 9. ROLES Y PERMISOS
+
+### Roles del Sistema
+
+| Rol | Descripción | Permisos |
+|-----|-------------|----------|
+| Administrador | superuser | Acceso completo a todas las funciones |
+| Supervisor | Grupo 'Supervisor' | Revisar, aprobar, redirigir ODTs |
+| Técnico | Grupo 'Tecnico' | Crear y editar sus propias ODTs |
+| Usuario | Grupo 'Usuario' | Solo crear y ver sus propias consultas |
+
+### Permisos por Vista
+
+| Vista | Admin | Supervisor | Técnico | Usuario |
+|-------|-------|------------|---------|---------|
+| Dashboard | ✓ | ✓ | ✓ | - |
+| Lista ODTs | Todas | Todas | Asignadas/Creadas | Propias |
+| Crear ODT | ✓ | ✓ | ✓ | - |
+| Editar ODT | ✓ | ✗ | Creadas/Asignadas | - |
+| Eliminar ODT | ✓ | ✗ | Creadas | - |
+| Revisar ODT | ✓ | ✓ | ✗ | - |
+| Exportar Excel | ✓ | ✗ | ✗ | ✗ |
+
+---
+
+## 10. FLUJO DE TRABAJO DE ÓRDENES DE TRABAJO
+
+```
+┌─────────────┐     ┌──────────────┐     ┌─────────────┐     ┌─────────────┐
+│  PENDIENTE  │────►│ EN PROCESO   │────►│ COMPLETADA  │────►│   CERRADA   │
+└─────────────┘     └──────────────┘     └─────────────┘     └─────────────┘
+      │                    │                    │
+      ▼                    ▼                    ▼
+┌─────────────┐     ┌──────────────┐     ┌─────────────┐
+│   Creada    │     │  En trabajo  │     │ Verificada  │
+│  por técnico│     │  por técnico │     │ por supervisor│
+└─────────────┘     └──────────────┘     └─────────────┘
+
+FLUJO DE REVISIÓN (SUPERVISOR):
+┌──────────────┐     ┌────────────┐     ┌────────────┐     ┌────────────┐
+│ SIN REVISAR  │────►│  APROBADA  │────►│ EN PROCESO │────►│ COMPLETADA │
+└──────────────┘     └────────────┘     └────────────┘     └────────────┘
+       │
+       ├────────────► REDIRIGIDA (a otra área)
+       │
+       └────────────► CANCELADA
+```
+
+---
+
+## 11. CONFIGURACIÓN DE SEGURIDAD
+
+### Headers de Seguridad Implementados
+- `X-Frame-Options: DENY` - Previene clickjacking
+- `X-Content-Type-Options: nosniff` - Previene MIME sniffing
+- `X-XSS-Protection: 1; mode=block` - Previene XSS
+- `Strict-Transport-Security: max-age=31536000` - Fuerza HTTPS
+
+### Validaciones de Seguridad
+- CSRF protection habilitado en todos los formularios
+- SQL injection prevention con Django ORM
+- XSS prevention con template escaping
+- Control de acceso por roles en cada vista
+
+### Autenticación
+- Sistema de autenticación de Django
+- Contraseñas hasheadas con PBKDF2
+- Sesiones seguras configuradas
+
+---
+
+## 12. DESPLIEGUE
+
+### Requisitos
+- Python 3.11+
+- Django 4.x
+- PostgreSQL (producción) o SQLite (desarrollo)
+- Docker y Docker Compose (opcional)
+
+### Configuración con Docker
+```
+bash
+# Generar certificados SSL
+python generate_ssl_python.py
+
+# Desplegar
+docker-compose up -d --build
+```
+
+### Variables de Entorno (.env)
+```
+DEBUG=False
+SECRET_KEY=tu-clave-secreta
+ALLOWED_HOSTS=192.168.21.189,localhost
+DB_ENGINE=postgresql
+DB_NAME=ordenes_db
+DB_USER=usuario
+DB_PASS=contraseña
+```
+
+---
+
+## 13. ESTRUCTURA DE LA BASE DE DATOS
+
+### Modelo Entidad-Relación Simplificado
+
+```
+┌─────────────────┐       ┌─────────────────┐
+│      User       │       │   OrdenTrabajo  │
+│  (Django Auth)  │◄──────│   (Central)     │
+└─────────────────┘       └────────┬────────┘
+                                 │
+         ┌───────────────────────┼───────────────────────┐
+         │                       │                       │
+         ▼                       ▼                       ▼
+┌─────────────────┐   ┌─────────────────┐   ┌─────────────────┐
+│    Repuesto     │   │   AdjuntoOrden  │   │ HistorialEstado │
+└─────────────────┘   └─────────────────┘   └─────────────────┘
+         │                       │                       │
+         └───────────────────────┼───────────────────────┘
+                                 │
+                                 ▼
+┌─────────────────┐   ┌─────────────────┐   ┌─────────────────┐
+│  ActividadOrden │   │ AreaInvolucrada│   │  ActividadArea  │
+└─────────────────┘   └─────────────────┘   └─────────────────┘
+```
+
+---
+
+## 14. GLOSARIO DE TÉRMINOS
+
+| Término | Descripción |
+|---------|-------------|
+| ODT | Orden de Trabajo |
+| Folio | Identificador único de la orden |
+| Prioridad | Nivel de urgencia (Alta, Media, Baja) |
+| Estado | Situación actual de la orden |
+| Área Solicitante | Departamento que pide el trabajo |
+| Área Ejecutante | Departamento que realiza el trabajo |
+| Técnico | Usuario que ejecuta el trabajo |
+| Supervisor | Usuario que aprueba y revisa |
+| Temporizador | Sistema de control de tiempo |
+| Firma Digital | Validación electrónica |
+
+---
+
+## 15. CONFIGURACIÓN DE URLS (Rutas del Sistema)
+
+### 15.1 core/urls.py - Rutas Principales
+
+```
+python
+urlpatterns = [
+    # Panel de administración Django
+    path("admin/", admin.site.urls),
+    
+    # Aplicaciones
+    path("", include("home.urls")),              # Página principal
+    path('consulta/', include('consulta.urls')),
+    path('llegadas/', include('llegadas.urls')),
+    path('articulos/', include('articulos.urls')),
+    path('ordenes/', include('ordenes_trabajo.urls')),
+    path('cronograma/', include('cronograma.urls')),
+    
+    # Autenticación
+    path('login/', auth_views.LoginView.as_view(...), name='login'),
+    path('logout/', auth_views.LogoutView.as_view(...), name='logout'),
+    
+    # Recuperación de contraseña
+    path('password_reset/', ...),
+    path('password_reset/done/', ...),
+    path('reset/<uidb64>/<token>/', ...),
+    path('reset/done/', ...),
+]
+```
+
+### 15.2 home/urls.py - Rutas de Home
+
+```
+python
+urlpatterns = [
+    path('', views.index, name='index'),           # Dashboard principal
+    path('about/', views.about, name='about'),    # Acerca de
+    path('contact/', views.contact, name='contact'), # Contacto
+    path('pricing/', views.pricing, name='pricing'), # Precios
+    path('profile/', views.profile, name='profile'), # Perfil de usuario
+]
+```
+
+---
+
+## 16. CONFIGURACIÓN DE ADMINISTRACIÓN (Django Admin)
+
+### 16.1 ordenes_trabajo/admin.py
+
+#### OrdenTrabajoAdmin
+
+| Configuración | Valor |
+|---------------|-------|
+| list_display | titulo, area_solicitante, prioridad, estado, responsable, fecha_limite, creado |
+| list_filter | estado, prioridad, tipo_trabajo, creado |
+| search_fields | titulo, descripcion, area_solicitante |
+| readonly_fields | creado, modificado |
+| list_editable | estado, prioridad |
+| date_hierarchy | creado |
+| ordering | -creado |
+
+**Fieldsets organizados:**
+1. Información Básica: titulo, descripcion, area_solicitante, tipo_trabajo
+2. Estado y Prioridad: estado, prioridad
+3. Fechas: fecha_inicio, fecha_limite
+4. Asignación: responsable, creado_por
+5. Notas: notas
+6. Metadatos: creado, modificado, modificado_por (colapsado)
+
+#### RepuestoAdmin
+- list_display: descripcion, orden_trabajo, cantidad, costo_unitario, costo_total, creado
+- search_fields: descripcion, orden_trabajo__titulo
+
+#### AdjuntoOrdenAdmin
+- list_display: archivo, orden_trabajo, subido_por, subido_en
+- date_hierarchy: subido_en
+
+#### HistorialEstadoAdmin
+- list_display: orden_trabajo, estado_anterior, estado_nuevo, cambiado_por, cambiado_en
+- list_filter: estado_nuevo, cambiado_en
+- date_hierarchy: cambiado_en
+
+---
+
+## 17. ARQUITECTURA DEL SISTEMA
+
+### 17.1 Diagrama de Flujo de Datos
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                           CLIENTE (Navegador)                           │
+│                    HTML + CSS + JavaScript (Bootstrap 5)               │
+└─────────────────────────────────┬───────────────────────────────────────┘
+                                  │
+                                  ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                           SERVIDOR WEB (Nginx)                          │
+│                    Puerto 80/443 - Proxy Inverso                        │
+└─────────────────────────────────┬───────────────────────────────────────┘
+                                  │
+                                  ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                      APLICACIÓN (Django + Gunicorn)                     │
+│                                                                          │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐                 │
+│  │    Home      │  │   Ordenes    │  │   Consulta   │                 │
+│  │  (Auth/UI)   │  │   Trabajo    │  │   (Trámites) │                 │
+│  └──────────────┘  └──────────────┘  └──────────────┘                 │
+│                                                                          │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐                 │
+│  │  Articulos   │  │  Llegadas    │  │  Cronograma  │                 │
+│  │  (Inventario)│  │ (Recepciones)│  │   (Fechas)  │                 │
+│  └──────────────┘  └──────────────┘  └──────────────┘                 │
+└─────────────────────────────────┬───────────────────────────────────────┘
+                                  │
+                                  ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                      BASE DE DATOS (SQLite/PostgreSQL)                  │
+│                                                                          │
+│   Tablas: user, auth_group, ordenes_trabajo, consulta, articulos,     │
+│           llegadas, cronograma, etc.                                    │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### 17.2 Componentes del Sistema
+
+| Componente | Tecnología | Función |
+|------------|------------|---------|
+| Frontend | HTML5, CSS3, JavaScript | Interfaz de usuario |
+| Framework CSS | Bootstrap 5 | Estilos y componentes responsivos |
+| Backend | Django 4.x | Lógica de negocio y API |
+| Servidor WSGI | Gunicorn | Servidor de aplicaciones Python |
+| Servidor Web | Nginx | Proxy inverso y archivos estáticos |
+| Base de Datos | SQLite/PostgreSQL | Almacenamiento de datos |
+| Certificados | OpenSSL | Seguridad HTTPS |
+
+---
+
+## 18. FUNCIONALIDADES ESPECIALES
+
+### 18.1 Sistema de Folios Automáticos
+
+El sistema genera folios automáticamente con el formato:
+```
+ODT-{NUM:02d}{CODIGO_EMPRESA}
+```
+
+Ejemplos:
+- `ODT-01EEP` - Primera ODT de EEP
+- `ODT-02FLA` - Segunda ODT de FRANPOR (FLA)
+- `ODT-01BQ` - Primera ODT de BQ PHARMA
+
+### 18.2 Temporizador de Trabajo
+
+El sistema incluye un temporizador para control de tiempo:
+- **Estados:** Detenido, En Marcha, Pausado
+- **Cálculo:** Segundos acumulados convertidos a horas decimales
+- **Persistencia:** Se guarda en la base de datos
+
+### 18.3 Sistema de Firmas
+
+El sistema soporta múltiples firmas digitales:
+- Firma del Técnico
+- Firma del Supervisor
+- Firma de Conformidad del Usuario
+- Firma del Área Ejecutante
+
+### 18.4 Control de Horas por Área
+
+Permite:
+- Registrar horas programadas por área
+- Registrar horas trabajadas por técnico y área
+- Comparar horas programadas vs. utilizadas
+
+---
+
+## 19. ARCHIVOS DE CONFIGURACIÓN
+
+### 19.1 requirements.txt
+
+Dependencias principales del proyecto:
+- Django>=4.0
+- openpyxl (Excel)
+- Pillow (Imágenes)
+- whitenoise (Archivos estáticos)
+- python-dotenv (Variables de entorno)
+- psycopg2 (PostgreSQL)
+- gunicorn (Servidor WSGI)
+
+### 19.2 docker-compose.yml
+
+Servicios configurados:
+- Django app (Aplicación principal)
+- Nginx (Servidor web)
+- PostgreSQL (Base de datos)
+
+### 19.3 nginx/appseed-app-ssl.conf
+
+Configuración Nginx con SSL:
+- Redirección HTTP a HTTPS
+- Proxy a Gunicorn
+- Certificados SSL
+- Headers de seguridad
+
+---
+
+## 20. MANTENIMIENTO Y ACTUALIZACIONES
+
+### 20.1 Comandos Útiles
+
+```
+bash
+# Migraciones de base de datos
+python manage.py makemigrations
+python manage.py migrate
+
+# Crear superusuario
+python manage.py createsuperuser
+
+# Recolectar archivos estáticos
+python manage.py collectstatic
+
+#shell Django
+python manage.py shell
+```
+
+### 20.2 Backup
+
+```
+bash
+# Backup de base de datos
+cp db.sqlite3 backup/db_$(date +%Y%m%d).sqlite3
+
+# Backup completo
+tar -czf backup_$(date +%Y%m%d).tar.gz . --exclude='*.pyc' --exclude='__pycache__'
+```
+
+---
+
+## 21. AGRADECIMIENTOS Y CRÉDITOS
+
+Sistema desarrollado con:
+- **Django** - Framework web Python
+- **Bootstrap 5** - Framework CSS
+- **OpenPyXL** - Librería Excel
+- **Gunicorn** - Servidor WSGI
+- **Nginx** - Servidor web
+
+**© 2024 IUISA - Sistema de Gestión de Órdenes de Trabajo**
+
+---
+
+*Documento generado automáticamente - Versión 1.0.0*

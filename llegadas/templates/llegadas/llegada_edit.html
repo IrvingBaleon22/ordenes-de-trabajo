@@ -1,0 +1,100 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Editar Llegada{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-gradient-warning text-white">
+        <h5 class="card-title mb-0"><i class="fas fa-edit"></i> Editar Llegada</h5>
+        <div class="card-tools">
+          <a href="{% url 'llegadas:llegada_list' %}" class="btn btn-light btn-sm"><i class="fas fa-list"></i> Ver Todas</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.area_solicitante_req.id_for_label }}">Área Solicitante Req.</label>
+                {{ form.area_solicitante_req }}
+                {% if form.area_solicitante_req.errors %}
+                  <div class="text-danger">{{ form.area_solicitante_req.errors }}</div>
+                {% endif %}
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.articulos.id_for_label }}">Artículos</label>
+                {{ form.articulos }}
+                {% if form.articulos.errors %}
+                  <div class="text-danger">{{ form.articulos.errors }}</div>
+                {% endif %}
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.almacen.id_for_label }}">Almacén</label>
+                {{ form.almacen }}
+                {% if form.almacen.errors %}
+                  <div class="text-danger">{{ form.almacen.errors }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.estado.id_for_label }}">Estado</label>
+                {{ form.estado }}
+                {% if form.estado.errors %}
+                  <div class="text-danger">{{ form.estado.errors }}</div>
+                {% endif %}
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.um.id_for_label }}">UM</label>
+                {{ form.um }}
+                {% if form.um.errors %}
+                  <div class="text-danger">{{ form.um.errors }}</div>
+                {% endif %}
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.cantidad.id_for_label }}">Cantidad</label>
+                {{ form.cantidad }}
+                {% if form.cantidad.errors %}
+                  <div class="text-danger">{{ form.cantidad.errors }}</div>
+                {% endif %}
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.llegada.id_for_label }}">Llegada</label>
+                {{ form.llegada }}
+                {% if form.llegada.errors %}
+                  <div class="text-danger">{{ form.llegada.errors }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="{{ form.observaciones.id_for_label }}">Observaciones</label>
+            {{ form.observaciones }}
+            {% if form.observaciones.errors %}
+              <div class="text-danger">{{ form.observaciones.errors }}</div>
+            {% endif %}
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar</button>
+          <a href="{% url 'llegadas:llegada_list' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,292 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Detalle de Consulta{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-gradient-primary text-white">
+        <h5 class="card-title mb-0"><i class="fas fa-eye"></i> Detalle de Consulta: {{ consulta.title }}</h5>
+        <div class="card-tools">
+          <a href="{% url 'consulta_edit' consulta.pk %}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i> Editar</a>
+          <a href="{% url 'consulta_delete' consulta.pk %}" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Eliminar</a>
+          <a href="{% url 'consulta:consulta_list' %}" class="btn btn-light btn-sm"><i class="fas fa-arrow-left"></i> Volver a la Lista</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <!-- Información General -->
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <h6 class="text-primary"><i class="fas fa-info-circle"></i> Información General</h6>
+            <table class="table table-sm">
+              <tr><td><strong>ID:</strong></td><td>{{ consulta.id }}</td></tr>
+              <tr><td><strong>Título:</strong></td><td>{{ consulta.title }}</td></tr>
+              <tr><td><strong>Empresa:</strong></td><td>{{ consulta.empresa }}</td></tr>
+              <tr><td><strong>Área Solicitante:</strong></td><td>{{ consulta.area_solicitante }}</td></tr>
+              <tr><td><strong>Usuario Solicitante:</strong></td><td>{{ consulta.usuario_solicitante }}</td></tr>
+              <tr><td><strong>Motivo:</strong></td><td>{{ consulta.motivo }}</td></tr>
+            </table>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-primary"><i class="fas fa-flag"></i> Estado y Prioridad</h6>
+            <table class="table table-sm">
+              <tr><td><strong>Estado:</strong></td><td><span class="badge badge-info">{{ consulta.estado }}</span></td></tr>
+              <tr><td><strong>Flag Estado:</strong></td><td><span class="badge badge-secondary">{{ consulta.flag_estado }}</span></td></tr>
+              <tr><td><strong>Prioridad:</strong></td><td><span class="badge badge-warning">{{ consulta.prioridad }}</span></td></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- Información del Documento -->
+        <div class="row mb-4">
+          <div class="col-12">
+            <h6 class="text-primary"><i class="fas fa-file-alt"></i> Información del Documento</h6>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <tr><td><strong>ID Doc:</strong></td><td>{{ consulta.id_doc }}</td></tr>
+                <tr><td><strong>Tipo Doc:</strong></td><td>{{ consulta.tipo_doc }}</td></tr>
+                <tr><td><strong>Folio Doc:</strong></td><td>{{ consulta.folio_doc }}</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fechas -->
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <h6 class="text-primary"><i class="fas fa-calendar-alt"></i> Fechas</h6>
+            <table class="table table-sm">
+              <tr><td><strong>Fecha Emisión:</strong></td><td>{{ consulta.fecha_emision|date:"d/m/Y H:i" }}</td></tr>
+              <tr><td><strong>Fecha Recibo:</strong></td><td>{{ consulta.fecha_recibo|date:"d/m/Y H:i" }}</td></tr>
+              <tr><td><strong>Fecha Término:</strong></td><td>{% if consulta.fecha_termino %}{{ consulta.fecha_termino|date:"d/m/Y H:i" }}{% else %}No definida{% endif %}</td></tr>
+            </table>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-primary"><i class="fas fa-clock"></i> Recepción y Creación</h6>
+            <table class="table table-sm">
+              <tr><td><strong>Recibida Por:</strong></td><td>{{ consulta.recibida_por }}</td></tr>
+              <tr><td><strong>Creado:</strong></td><td>{{ consulta.creado|date:"d/m/Y H:i" }}</td></tr>
+              <tr><td><strong>Creado Por:</strong></td><td>{{ consulta.creado_por }}</td></tr>
+              <tr><td><strong>Modificado:</strong></td><td>{{ consulta.modificado|date:"d/m/Y H:i" }}</td></tr>
+              <tr><td><strong>Modificado Por:</strong></td><td>{{ consulta.modificado_por }}</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- Departamento y Centro de Costo -->
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <h6 class="text-primary"><i class="fas fa-building"></i> Departamento y Centro de Costo</h6>
+            <table class="table table-sm">
+              <tr><td><strong>Depto Destinado:</strong></td><td>{{ consulta.depto_destinado }}</td></tr>
+              <tr><td><strong>No CC:</strong></td><td>{{ consulta.no_cc }}</td></tr>
+              <tr><td><strong>Centro Costo:</strong></td><td>{{ consulta.centro_costo }}</td></tr>
+            </table>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-primary"><i class="fas fa-sticky-note"></i> Situación del Requerimiento</h6>
+            <p>{{ consulta.situacion_req }}</p>
+          </div>
+        </div>
+
+        <!-- Autorizadores -->
+        {% if consulta.autorizador_1 or consulta.autorizador_2 %}
+        <div class="row mb-4">
+          <div class="col-12">
+            <h6 class="text-primary"><i class="fas fa-user-check"></i> Autorizadores</h6>
+            <div class="row">
+              {% if consulta.autorizador_1 %}
+              <div class="col-md-6">
+                <div class="card border-info">
+                  <div class="card-body">
+                    <h6 class="card-title">Autorizador 1</h6>
+                    <p class="card-text">
+                      <strong>Nombre:</strong> {{ consulta.nombre_autorizador_1 }}<br>
+                      <strong>Cargo:</strong> {{ consulta.cargo_1 }}<br>
+                      <strong>Firma Digital:</strong> {{ consulta.firma_digital_1 }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              {% endif %}
+              {% if consulta.autorizador_2 %}
+              <div class="col-md-6">
+                <div class="card border-info">
+                  <div class="card-body">
+                    <h6 class="card-title">Autorizador 2</h6>
+                    <p class="card-text">
+                      <strong>Nombre:</strong> {{ consulta.nombre_autorizador_2 }}<br>
+                      <strong>Cargo:</strong> {{ consulta.cargo_2 }}<br>
+                      <strong>Firma Digital:</strong> {{ consulta.firma_digital_2 }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Archivo Excel -->
+        {% if consulta.excel_file %}
+        <div class="row mb-4">
+          <div class="col-12">
+            <h6 class="text-primary"><i class="fas fa-file-excel"></i> Archivo Adjunto</h6>
+            <a href="{{ consulta.excel_file.url }}" class="btn btn-success btn-sm" target="_blank"><i class="fas fa-download"></i> Descargar Excel</a>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Cambiar Estado -->
+        <div class="row mb-4">
+          <div class="col-12">
+            <h6 class="text-primary"><i class="fas fa-edit"></i> Cambiar Estado</h6>
+            <a href="{% url 'consulta_update_status' consulta.pk %}" class="btn btn-primary btn-sm mb-3">
+              <i class="fas fa-exchange-alt"></i> Cambiar Estado con Historial
+            </a>
+          </div>
+        </div>
+
+        <!-- Historial de Estados -->
+        {% if consulta.status_history.exists %}
+        <div class="row mb-4">
+          <div class="col-12">
+            <h6 class="text-primary"><i class="fas fa-history"></i> Historial de Cambios de Estado</h6>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Cambio</th>
+                    <th>Cambiado Por</th>
+                    <th>Notas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for change in consulta.status_history.all %}
+                  <tr>
+                    <td>{{ change.changed_at|date:"d/m/Y H:i" }}</td>
+                    <td>
+                      <span class="badge badge-secondary">{{ change.old_status }}</span>
+                      <i class="fas fa-arrow-right text-primary mx-1"></i>
+                      <span class="badge badge-success">{{ change.new_status }}</span>
+                    </td>
+                    <td>{{ change.changed_by.username }}</td>
+                    <td>{{ change.notes|default:"Sin notas" }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Comentarios -->
+        <div class="row mb-4">
+          <div class="col-12">
+            <h6 class="text-primary"><i class="fas fa-comments"></i> Comentarios</h6>
+            {% for comment in comments %}
+            <div class="card mb-2">
+              <div class="card-body">
+                <p class="card-text">{{ comment.text }}</p>
+                <small class="text-muted">Por {{ comment.user.username }} el {{ comment.created_at|date:"d/m/Y H:i" }}</small>
+              </div>
+            </div>
+            {% empty %}
+            <p class="text-muted">No hay comentarios aún.</p>
+            {% endfor %}
+            <form method="post" action="{% url 'add_comment' consulta.pk %}">
+              {% csrf_token %}
+              <div class="form-group">
+                {{ comment_form.text }}
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Agregar Comentario</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Partidas de Compra -->
+        <div class="row mb-4">
+          <div class="col-12">
+            <h6 class="text-primary"><i class="fas fa-shopping-cart"></i> Partidas de Compra</h6>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Descripción</th>
+                    <th>Cantidad</th>
+                    <th>Precio Unitario</th>
+                    <th>Total</th>
+                    <th>Fecha</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in purchase_items %}
+                  <tr>
+                    <td>{{ item.description }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ item.unit_price }}</td>
+                    <td>${{ item.total_price }}</td>
+                    <td>{{ item.created_at|date:"d/m/Y" }}</td>
+                  </tr>
+                  {% empty %}
+                  <tr>
+                    <td colspan="5" class="text-center text-muted">No hay partidas de compra aún.</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <form method="post" action="{% url 'add_purchase_item' consulta.pk %}">
+              {% csrf_token %}
+              <div class="form-row">
+                <div class="col-md-4">{{ purchase_item_form.description }}</div>
+                <div class="col-md-2">{{ purchase_item_form.quantity }}</div>
+                <div class="col-md-2">{{ purchase_item_form.unit_price }}</div>
+                <div class="col-md-2">
+                  <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Agregar Partida</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Documentos Adjuntos -->
+        <div class="row mb-4">
+          <div class="col-12">
+            <h6 class="text-primary"><i class="fas fa-paperclip"></i> Documentos Adjuntos</h6>
+            {% for attachment in attachments %}
+            <div class="d-flex align-items-center mb-2">
+              <i class="fas fa-file-pdf fa-2x text-danger mr-3"></i>
+              <div>
+                {% if attachment.file_exists %}
+                <a href="{{ attachment.file.url }}" target="_blank">{{ attachment.file.name }}</a>
+                {% else %}
+                <span class="text-danger">{{ attachment.file.name }} (Archivo no encontrado)</span>
+                {% endif %}
+                <br>
+                <small class="text-muted">Subido por {{ attachment.uploaded_by.username }} el {{ attachment.uploaded_at|date:"d/m/Y H:i" }}</small>
+              </div>
+            </div>
+            {% empty %}
+            <p class="text-muted">No hay documentos adjuntos aún.</p>
+            {% endfor %}
+            <form method="post" action="{% url 'add_attachment' consulta.pk %}" enctype="multipart/form-data">
+              {% csrf_token %}
+              <div class="form-row">
+                <div class="col-md-6">{{ attachment_form.file }}</div>
+                <div class="col-md-3">
+                  <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-upload"></i> Adjuntar Documento</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,206 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Perfil de Usuario{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-user-circle mr-2"></i>
+                    Perfil de Usuario
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- Información del Usuario -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            Información del Usuario
+                        </h5>
+                        <div class="row">
+                            <div class="col-sm-4"><strong>Usuario:</strong></div>
+                            <div class="col-sm-8">{{ user.username }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4"><strong>Tipo:</strong></div>
+                            <div class="col-sm-8">
+                                {% if user.is_superuser %}
+                                    <span class="badge badge-warning">
+                                        <i class="fas fa-user-shield mr-1"></i>Administrador
+                                    </span>
+                                {% elif user.groups.first.name == 'Supervisor' %}
+                                    <span class="badge badge-info">
+                                        <i class="fas fa-user-tie mr-1"></i>Supervisor
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-success">
+                                        <i class="fas fa-user-cog mr-1"></i>Técnico
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4"><strong>Fecha de Registro:</strong></div>
+                            <div class="col-sm-8">{{ user.date_joined|date:"d/m/Y H:i" }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4"><strong>Último Acceso:</strong></div>
+                            <div class="col-sm-8">
+                                {% if user.last_login %}
+                                    {{ user.last_login|date:"d/m/Y H:i" }}
+                                {% else %}
+                                    Nunca
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if user.groups.all %}
+                        <div class="row">
+                            <div class="col-sm-4"><strong>Grupos:</strong></div>
+                            <div class="col-sm-8">
+                                {% for group in user.groups.all %}
+                                    <span class="badge badge-secondary mr-1">{{ group.name }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="text-success mb-3">
+                            <i class="fas fa-chart-bar mr-2"></i>
+                            Estadísticas
+                        </h5>
+                        {% if use_ordenes_trabajo %}
+                        <div class="row">
+                            <div class="col-sm-6"><strong>Órdenes Totales:</strong></div>
+                            <div class="col-sm-6">{{ total|default:0 }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6"><strong>Pendientes:</strong></div>
+                            <div class="col-sm-6">{{ pendientes|default:0 }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6"><strong>En Proceso:</strong></div>
+                            <div class="col-sm-6">{{ en_proceso|default:0 }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6"><strong>Completadas:</strong></div>
+                            <div class="col-sm-6">{{ completadas|default:0 }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Formulario de Edición de Perfil -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-edit mr-2"></i>
+                            Editar Información Personal
+                        </h5>
+                        <form method="post" action="{% url 'home:profile' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="profile_form" value="1">
+
+                            <div class="form-group">
+                                <label for="{{ profile_form.first_name.id_for_label }}">Nombre</label>
+                                {{ profile_form.first_name }}
+                                {% if profile_form.first_name.errors %}
+                                    <div class="text-danger small">
+                                        {{ profile_form.first_name.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ profile_form.last_name.id_for_label }}">Apellido</label>
+                                {{ profile_form.last_name }}
+                                {% if profile_form.last_name.errors %}
+                                    <div class="text-danger small">
+                                        {{ profile_form.last_name.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ profile_form.email.id_for_label }}">Correo Electrónico</label>
+                                {{ profile_form.email }}
+                                {% if profile_form.email.errors %}
+                                    <div class="text-danger small">
+                                        {{ profile_form.email.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save mr-2"></i>Guardar Cambios
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h5 class="text-warning mb-3">
+                            <i class="fas fa-key mr-2"></i>
+                            Cambiar Contraseña
+                        </h5>
+                        <form method="post" action="{% url 'home:profile' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="password_form" value="1">
+
+                            <div class="form-group">
+                                <label for="{{ password_form.old_password.id_for_label }}">Contraseña Actual</label>
+                                {{ password_form.old_password }}
+                                {% if password_form.old_password.errors %}
+                                    <div class="text-danger small">
+                                        {{ password_form.old_password.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ password_form.new_password1.id_for_label }}">Nueva Contraseña</label>
+                                {{ password_form.new_password1 }}
+                                {% if password_form.new_password1.errors %}
+                                    <div class="text-danger small">
+                                        {{ password_form.new_password1.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <small class="form-text text-muted">
+                                    La contraseña debe tener al menos 8 caracteres.
+                                </small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ password_form.new_password2.id_for_label }}">Confirmar Nueva Contraseña</label>
+                                {{ password_form.new_password2 }}
+                                {% if password_form.new_password2.errors %}
+                                    <div class="text-danger small">
+                                        {{ password_form.new_password2.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-key mr-2"></i>Cambiar Contraseña
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Botón de Volver -->
+<div class="row mt-3">
+    <div class="col-12 text-center">
+        <a href="{% url 'home:index' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left mr-2"></i>Volver al Inicio
+        </a>
+    </div>
+</div>
+{% endblock %}

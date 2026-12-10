@@ -1,0 +1,51 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Cambiar Estado - {{ orden.titulo }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-exchange-alt mr-2"></i>Cambiar Estado</h4>
+            </div>
+            <div class="card-body">
+                <p class="lead">Orden: <strong>{{ orden.titulo }}</strong></p>
+                
+                <div class="alert alert-info">
+                    <p class="mb-0"><strong>Estado actual:</strong> {{ orden.get_estado_display }}</p>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label for="{{ form.nuevo_estado.id_for_label }}" class="font-weight-bold">
+                            Nuevo Estado <span class="text-danger">*</span>
+                        </label>
+                        {{ form.nuevo_estado }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.notas.id_for_label }}" class="font-weight-bold">
+                            Notas
+                        </label>
+                        {{ form.notas }}
+                        <small class="form-text text-muted">Agregue notas sobre el cambio de estado (opcional)</small>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save mr-2"></i>Guardar Cambio
+                        </button>
+                        <a href="{% url 'ordenes_trabajo:orden_trabajo_detail' orden.pk %}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-arrow-left mr-2"></i>Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

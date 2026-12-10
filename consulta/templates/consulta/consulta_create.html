@@ -1,0 +1,467 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Crear Nueva Consulta{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-12">
+    <!-- Header Section -->
+    <div class="card mb-4">
+      <div class="card-body text-center py-5 bg-gradient-primary text-white">
+        <i class="fas fa-plus-circle fa-4x mb-3"></i>
+        <h2 class="card-title mb-3">Crear Nueva Consulta</h2>
+        <p class="card-text lead">Complete la información requerida para registrar una nueva consulta en el sistema</p>
+        <div class="row justify-content-center mt-4">
+          <div class="col-md-8">
+            <div class="alert alert-light border-0">
+              <i class="fas fa-info-circle mr-2"></i>
+              <strong>Tip:</strong> Si tiene un archivo Excel con los datos, puede subirlo para autocompletar algunos campos.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+      {% csrf_token %}
+
+      <!-- Información Básica -->
+      <div class="card mb-4">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-file-alt text-primary mr-2"></i>Información Básica</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.title.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-heading text-primary mr-1"></i>Título <span class="text-danger">*</span>
+                </label>
+                {{ form.title }}
+                <div class="invalid-feedback">Por favor ingrese un título para la consulta.</div>
+                <small class="form-text text-muted">Breve descripción del motivo de la consulta</small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.empresa.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-building text-primary mr-1"></i>Empresa
+                </label>
+                {{ form.empresa }}
+                <small class="form-text text-muted">Empresa relacionada con la consulta</small>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.area_solicitante.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-users text-primary mr-1"></i>Área Solicitante
+                </label>
+                {{ form.area_solicitante }}
+                <small class="form-text text-muted">Área que solicita la consulta</small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.usuario_solicitante.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-user text-primary mr-1"></i>Usuario Solicitante
+                </label>
+                {{ form.usuario_solicitante }}
+                <small class="form-text text-muted">Persona que solicita la consulta</small>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="{{ form.motivo.id_for_label }}" class="font-weight-bold">
+              <i class="fas fa-comment text-primary mr-1"></i>Motivo
+            </label>
+            {{ form.motivo }}
+            <small class="form-text text-muted">Descripción detallada del motivo de la consulta</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estado y Prioridad -->
+      <div class="card mb-4">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-tasks text-primary mr-2"></i>Estado y Prioridad</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.estado.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-info-circle text-primary mr-1"></i>Estado
+                </label>
+                {{ form.estado }}
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.prioridad.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-exclamation-triangle text-primary mr-1"></i>Prioridad
+                </label>
+                {{ form.prioridad }}
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.flag_estado.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-flag text-primary mr-1"></i>Flag Estado
+                </label>
+                {{ form.flag_estado }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fechas y Recepción -->
+      <div class="card mb-4">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-calendar-alt text-primary mr-2"></i>Fechas y Recepción</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.fecha_emision.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-calendar-plus text-primary mr-1"></i>Fecha Emisión
+                </label>
+                <div class="input-group">
+                  {{ form.fecha_emision }}
+                  <div class="input-group-append">
+                    <button type="button" class="btn btn-outline-primary" onclick="setCurrentDateTime('{{ form.fecha_emision.id_for_label }}')">
+                      <i class="fas fa-clock"></i> Ahora
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.fecha_recibo.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-calendar-check text-primary mr-1"></i>Fecha Recibo
+                </label>
+                <div class="input-group">
+                  {{ form.fecha_recibo }}
+                  <div class="input-group-append">
+                    <button type="button" class="btn btn-outline-primary" onclick="setCurrentDateTime('{{ form.fecha_recibo.id_for_label }}')">
+                      <i class="fas fa-clock"></i> Ahora
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.recibida_por.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-user-check text-primary mr-1"></i>Recibida Por
+                </label>
+                {{ form.recibida_por }}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.fecha_termino.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-calendar-times text-primary mr-1"></i>Fecha Término
+                </label>
+                {{ form.fecha_termino }}
+                <small class="form-text text-muted">Opcional - Fecha de finalización</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Destino y Centro de Costos -->
+      <div class="card mb-4">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-map-marker-alt text-primary mr-2"></i>Destino y Centro de Costos</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.depto_destinado.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-building text-primary mr-1"></i>Depto Destinado
+                </label>
+                {{ form.depto_destinado }}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.no_cc.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-hashtag text-primary mr-1"></i>No CC
+                </label>
+                {{ form.no_cc }}
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="{{ form.centro_costo.id_for_label }}" class="font-weight-bold">
+              <i class="fas fa-dollar-sign text-primary mr-1"></i>Centro Costo
+            </label>
+            {{ form.centro_costo }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Documentación -->
+      <div class="card mb-4">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-file-contract text-primary mr-2"></i>Documentación</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.id_doc.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-id-card text-primary mr-1"></i>ID Doc
+                </label>
+                {{ form.id_doc }}
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.tipo_doc.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-file text-primary mr-1"></i>Tipo Doc
+                </label>
+                {{ form.tipo_doc }}
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="{{ form.folio_doc.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-list-ol text-primary mr-1"></i>Folio Doc
+                </label>
+                {{ form.folio_doc }}
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="{{ form.excel_file.id_for_label }}" class="font-weight-bold">
+              <i class="fas fa-file-excel text-success mr-1"></i>Archivo Excel
+            </label>
+            {{ form.excel_file }}
+            <small class="form-text text-muted">
+              <i class="fas fa-lightbulb text-warning mr-1"></i>
+              Suba un archivo Excel para poblar automáticamente algunos campos y agilizar el proceso.
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Situación y Metadatos -->
+      <div class="card mb-4">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-clipboard-list text-primary mr-2"></i>Situación y Metadatos</h5>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="{{ form.situacion_req.id_for_label }}" class="font-weight-bold">
+              <i class="fas fa-sticky-note text-primary mr-1"></i>Situación Req
+            </label>
+            {{ form.situacion_req }}
+            <small class="form-text text-muted">Situación actual del requerimiento</small>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.creado_por.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-user-plus text-primary mr-1"></i>Creado Por
+                </label>
+                {{ form.creado_por }}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="{{ form.modificado_por.id_for_label }}" class="font-weight-bold">
+                  <i class="fas fa-user-edit text-primary mr-1"></i>Modificado Por
+                </label>
+                {{ form.modificado_por }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Autorizadores -->
+      <div class="card mb-4">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-signature text-primary mr-2"></i>Autorizadores</h5>
+          <small class="text-muted">Información de las personas autorizadoras</small>
+        </div>
+        <div class="card-body">
+          <!-- Autorizador 1 -->
+          <div class="border rounded p-3 mb-3 bg-light">
+            <h6 class="font-weight-bold text-primary mb-3"><i class="fas fa-user-tie mr-1"></i>Autorizador 1</h6>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="{{ form.autorizador_1.id_for_label }}">Nombre</label>
+                  {{ form.autorizador_1 }}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="{{ form.cargo_1.id_for_label }}">Cargo</label>
+                  {{ form.cargo_1 }}
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="{{ form.firma_digital_1.id_for_label }}">Firma Digital</label>
+                  {{ form.firma_digital_1 }}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="{{ form.nombre_autorizador_1.id_for_label }}">Nombre Completo</label>
+                  {{ form.nombre_autorizador_1 }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Autorizador 2 -->
+          <div class="border rounded p-3 bg-light">
+            <h6 class="font-weight-bold text-primary mb-3"><i class="fas fa-user-tie mr-1"></i>Autorizador 2</h6>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="{{ form.autorizador_2.id_for_label }}">Nombre</label>
+                  {{ form.autorizador_2 }}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="{{ form.cargo_2.id_for_label }}">Cargo</label>
+                  {{ form.cargo_2 }}
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="{{ form.firma_digital_2.id_for_label }}">Firma Digital</label>
+                  {{ form.firma_digital_2 }}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="{{ form.nombre_autorizador_2.id_for_label }}">Nombre Completo</label>
+                  {{ form.nombre_autorizador_2 }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="card">
+        <div class="card-body text-center">
+          <button type="submit" class="btn btn-primary btn-lg mr-3">
+            <i class="fas fa-save mr-2"></i>Crear Consulta
+          </button>
+          <a href="{% url 'consulta:consulta_list' %}" class="btn btn-secondary btn-lg">
+            <i class="fas fa-arrow-left mr-2"></i>Volver a la Lista
+          </a>
+          <div class="mt-3">
+            <small class="text-muted">
+              <i class="fas fa-info-circle mr-1"></i>
+              Los campos marcados con <span class="text-danger">*</span> son obligatorios
+            </small>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+.form-control:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.card-header.bg-light {
+  border-bottom: 2px solid #667eea;
+}
+
+.text-primary {
+  color: #667eea !important;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+}
+
+.border {
+  border-color: #dee2e6 !important;
+}
+</style>
+
+<script>
+// Enhanced form validation and UX improvements
+(function() {
+  'use strict';
+  window.addEventListener('load', function() {
+    var forms = document.getElementsByClassName('needs-validation');
+    Array.prototype.filter.call(forms, function(form) {
+      form.addEventListener('submit', function(event) {
+        if (form.checkValidity() === false) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          // Scroll to first invalid field
+          var firstInvalid = form.querySelector(':invalid');
+          if (firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstInvalid.focus();
+          }
+        }
+        form.classList.add('was-validated');
+      }, false);
+    });
+
+    // Auto-fill current user for "creado_por" field
+    var creadoPorField = document.getElementById('id_creado_por');
+    if (creadoPorField && !creadoPorField.value) {
+      // This would be set by the view, but we can add client-side enhancement
+      creadoPorField.placeholder = 'Se autocompletará con su usuario';
+    }
+
+    // Add smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+    });
+
+    // Function to set current date and time
+    window.setCurrentDateTime = function(fieldId) {
+      var now = new Date();
+      var year = now.getFullYear();
+      var month = String(now.getMonth() + 1).padStart(2, '0');
+      var day = String(now.getDate()).padStart(2, '0');
+      var hours = String(now.getHours()).padStart(2, '0');
+      var minutes = String(now.getMinutes()).padStart(2, '0');
+      var formattedDateTime = year + '-' + month + '-' + day + 'T' + hours + ':' + minutes;
+      document.getElementById(fieldId).value = formattedDateTime;
+    };
+  }, false);
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,508 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Dashboard - Órdenes de Trabajo{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-11">
+            <!-- Header con Bienvenida Personalizada -->
+            <div class="card mb-4 shadow">
+                <div class="card-body text-white py-4" style="background: linear-gradient(135deg, #1e3a5f 0%, #2d4a6f 100%); border-radius: 15px;">
+                    <div class="row align-items-center justify-content-center text-center text-md-left">
+                        <div class="col-lg-8 col-md-7 mb-3 mb-md-0">
+                            <div class="d-flex align-items-center justify-content-center justify-content-md-start">
+                                <div class="role-badge mr-3">
+                                    <i class="{{ rol_icon }} fa-2x"></i>
+                                </div>
+                                <div class="text-center text-md-left">
+                                    <h2 class="mb-1">
+                                        <i class="fas fa-chart-line mr-2"></i>Dashboard de Órdenes de Trabajo
+                                    </h2>
+                                    <p class="mb-0">
+                                        <i class="fas fa-user-circle mr-1"></i>
+                                        Bienvenido, <strong>{{ user.username }}</strong>
+                                        <span class="badge badge-light ml-2">
+                                            <i class="{{ rol_icon }} mr-1"></i>{{ rol_display }}
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-5 text-center">
+                            <a href="{% url 'ordenes_trabajo:orden_trabajo_create' %}" class="btn btn-light btn-lg" style="border-radius: 10px;">
+                                <i class="fas fa-plus-circle mr-2"></i>Nueva Orden
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estadísticas Principales -->
+            <div class="row mb-4 justify-content-center">
+                <div class="col-12">
+                    <div class="row g-3 justify-content-center">
+                        <div class="col-lg-2 col-md-4 col-6">
+                            <a href="{% url 'ordenes_trabajo:orden_trabajo_list' %}" class="text-decoration-none">
+                                <div class="card bg-info text-white h-100 stats-card shadow-sm" style="border-radius: 15px;">
+                                    <div class="card-body text-center d-flex flex-column justify-content-between">
+                                        <div>
+                                            <i class="fas fa-layer-group fa-2x mb-2"></i>
+                                            <h3 class="mb-1">{{ total }}</h3>
+                                            <p class="mb-2 small">Total</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-6">
+                            <a href="?estado=pendiente" class="text-decoration-none">
+                                <div class="card bg-warning text-white h-100 stats-card shadow-sm" style="border-radius: 15px;">
+                                    <div class="card-body text-center d-flex flex-column justify-content-between">
+                                        <div>
+                                            <i class="fas fa-clock fa-2x mb-2"></i>
+                                            <h3 class="mb-1">{{ pendientes }}</h3>
+                                            <p class="mb-2 small">Pendientes</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-6">
+                            <a href="?estado=en_proceso" class="text-decoration-none">
+                                <div class="card bg-primary text-white h-100 stats-card shadow-sm" style="border-radius: 15px;">
+                                    <div class="card-body text-center d-flex flex-column justify-content-between">
+                                        <div>
+                                            <i class="fas fa-cog fa-spin fa-2x mb-2"></i>
+                                            <h3 class="mb-1">{{ en_proceso }}</h3>
+                                            <p class="mb-2 small">En Proceso</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-6">
+                            <a href="?estado=completada" class="text-decoration-none">
+                                <div class="card bg-success text-white h-100 stats-card shadow-sm" style="border-radius: 15px;">
+                                    <div class="card-body text-center d-flex flex-column justify-content-between">
+                                        <div>
+                                            <i class="fas fa-check-circle fa-2x mb-2"></i>
+                                            <h3 class="mb-1">{{ completadas }}</h3>
+                                            <p class="mb-2 small">Completadas</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-6">
+                            <a href="?estado=cancelada" class="text-decoration-none">
+                                <div class="card bg-secondary text-white h-100 stats-card shadow-sm" style="border-radius: 15px;">
+                                    <div class="card-body text-center d-flex flex-column justify-content-between">
+                                        <div>
+                                            <i class="fas fa-times-circle fa-2x mb-2"></i>
+                                            <h3 class="mb-1">{{ canceladas }}</h3>
+                                            <p class="mb-2 small">Canceladas</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-12">
+                            <div class="card h-100 shadow-sm" style="border-radius: 15px;">
+                                <div class="card-body d-flex flex-column justify-content-center">
+                                    <h6 class="text-muted mb-3 text-center">
+                                        <i class="fas fa-bolt mr-2"></i>Acciones Rápidas
+                                    </h6>
+                                    <a href="{% url 'ordenes_trabajo:orden_trabajo_create' %}" class="btn btn-primary btn-sm mb-2" style="border-radius: 10px;">
+                                        <i class="fas fa-plus mr-1"></i> Nueva Orden
+                                    </a>
+                                    <a href="{% url 'ordenes_trabajo:orden_trabajo_list' %}" class="btn btn-info btn-sm mb-2" style="border-radius: 10px;">
+                                        <i class="fas fa-list mr-1"></i> Ver Todas
+                                    </a>
+                                    <a href="{% url 'ordenes_trabajo:orden_trabajo_export_excel' %}" class="btn btn-success btn-sm" style="border-radius: 10px;">
+                                        <i class="fas fa-file-excel mr-1"></i> Exportar
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        <!-- Sección Supervisor -->
+        {% if is_supervisor or is_admin %}
+        <div class="row mb-4 justify-content-center">
+            <div class="col-12 col-lg-10">
+                <div class="card shadow" style="border-radius: 15px; border: 2px solid #ff9800;">
+                    <div class="card-header bg-warning text-white" style="border-radius: 13px 13px 0 0;">
+                        <h5 class="mb-0 text-center">
+                            <i class="fas fa-clipboard-check mr-2"></i>Órdenes Pendientes de Revisión
+                            <span class="badge badge-light ml-2">{{ pendientes_revision }}</span>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if pendientes_revision > 0 %}
+                        <div class="alert alert-warning text-center">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            Tienes <strong>{{ pendientes_revision }}</strong> órdenes de trabajo pendientes de revisión.
+                            <a href="{% url 'ordenes_trabajo:orden_trabajo_list' %}?estado_revision=sin_revisar" class="btn btn-sm btn-warning ml-2">
+                                <i class="fas fa-eye mr-1"></i>Revisar Ahora
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-success text-center">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            No hay órdenes pendientes de revisión.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Rendimiento de Técnicos -->
+        {% if is_supervisor or is_admin %}
+        {% if rendimiento_tecnicos %}
+        <div class="row mb-4 justify-content-center">
+            <div class="col-12 col-lg-12">
+                <div class="card shadow" style="border-radius: 15px; border: 2px solid #28a745;">
+                    <div class="card-header bg-success text-white" style="border-radius: 13px 13px 0 0;">
+                        <h5 class="mb-0 text-center">
+                            <i class="fas fa-chart-bar mr-2"></i>Rendimiento de Técnicos
+                            <span class="badge badge-light ml-2">{{ rendimiento_tecnicos|length }}</span>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover text-center" id="tabla-rendimiento">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Técnico</th>
+                                        <th>Total ODTs</th>
+                                        <th>Completadas</th>
+                                        <th>En Proceso</th>
+                                        <th>Pendientes</th>
+                                        <th>% Completado</th>
+                                        <th>Horas Totales</th>
+                                        <th>Horas Semana</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for rendimiento in rendimiento_tecnicos %}
+                                    <tr>
+                                        <td>
+                                            <span class="font-weight-bold">{{ rendimiento.tecnico.username }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-primary badge-pill">{{ rendimiento.total_odt }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-success badge-pill">{{ rendimiento.completadas }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-primary badge-pill">{{ rendimiento.en_proceso }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-warning badge-pill">{{ rendimiento.pendientes }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-success">{{ rendimiento.porcentaje_completado }}%</span>
+                                        </td>
+                                        <td>
+                                            <span class="text-success font-weight-bold">{{ rendimiento.horas_trabajadas|floatformat:1 }} hrs</span>
+                                        </td>
+                                        <td>
+                                            <span class="text-info font-weight-bold">{{ rendimiento.horas_semana|floatformat:1 }} hrs</span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="row mb-4 justify-content-center">
+            <div class="col-12 col-lg-10">
+                <div class="card shadow" style="border-radius: 15px; border: 2px solid #28a745;">
+                    <div class="card-header bg-success text-white" style="border-radius: 13px 13px 0 0;">
+                        <h5 class="mb-0 text-center">
+                            <i class="fas fa-chart-bar mr-2"></i>Rendimiento de Técnicos
+                        </h5>
+                    </div>
+                    <div class="card-body text-center py-4">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No hay técnicos registrados en el sistema.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% endif %}
+
+        <!-- Sección Técnico -->
+        {% if is_tecnico %}
+        <div class="row mb-4 justify-content-center">
+            <div class="col-12 col-lg-10">
+                <div class="row g-3">
+                    <div class="col-lg-6 col-md-12">
+                        <div class="card h-100 shadow" style="border-radius: 15px; border: 2px solid #28a745;">
+                            <div class="card-header bg-success text-white" style="border-radius: 13px 13px 0 0;">
+                                <h5 class="mb-0 text-center">
+                                    <i class="fas fa-user-cog mr-2"></i>Mis Órdenes Asignadas
+                                    <span class="badge badge-light ml-2">{{ ordenes_asignadas|length }}</span>
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                {% if ordenes_asignadas %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-centered">
+                                        <thead>
+                                            <tr class="text-center">
+                                                <th>Folio</th>
+                                                <th>Título</th>
+                                                <th>Prioridad</th>
+                                                <th>Fecha</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for orden in ordenes_asignadas %}
+                                            <tr>
+                                                <td class="text-center"><span class="badge badge-primary">{{ orden.folio }}</span></td>
+                                                <td>{{ orden.titulo|truncatechars:20 }}</td>
+                                                <td class="text-center">
+                                                    {% if orden.prioridad == 'alta' %}
+                                                    <span class="badge badge-danger">Alta</span>
+                                                    {% elif orden.prioridad == 'media' %}
+                                                    <span class="badge badge-warning">Media</span>
+                                                    {% else %}
+                                                    <span class="badge badge-info">Baja</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td class="text-center">{{ orden.fecha_limite|date:"d/m/Y" }}</td>
+                                                <td class="text-center">
+                                                    <a href="{% url 'ordenes_trabajo:orden_trabajo_detail' orden.pk %}" class="btn btn-sm btn-info">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-clipboard-check fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted">No tienes órdenes asignadas actualmente</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card h-100 shadow" style="border-radius: 15px; background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);">
+                            <div class="card-body text-center d-flex flex-column justify-content-center">
+                                <i class="fas fa-clock fa-3x text-success mb-3"></i>
+                                <h3>{{ horas_semana|floatformat:1 }} hrs</h3>
+                                <p class="text-success mb-0">Horas trabajadas esta semana</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card h-100 shadow" style="border-radius: 15px; background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);">
+                            <div class="card-body text-center d-flex flex-column justify-content-center">
+                                <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                                <h3>{{ ordenes_vencidas }}</h3>
+                                <p class="text-warning mb-0">Órdenes vencidas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Notificaciones -->
+        {% if notificaciones %}
+        <div class="row mb-4 justify-content-center">
+            <div class="col-12 col-lg-10">
+                <div class="card shadow" style="border-radius: 15px; border: 2px solid #2196f3;">
+                    <div class="card-header bg-primary text-white" style="border-radius: 13px 13px 0 0;">
+                        <h5 class="mb-0 text-center">
+                            <i class="fas fa-bell mr-2"></i>Notificaciones
+                            <span class="badge badge-light ml-2">{{ notificaciones|length }}</span>
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            {% for notif in notificaciones %}
+                            <a href="{{ notif.url }}" class="list-group-item list-group-item-action d-flex align-items-center">
+                                <div class="mr-3">
+                                    <i class="{{ notif.icono }} fa-lg text-{{ notif.color }}"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="mb-1 text-{{ notif.color }}">{{ notif.titulo }}</h6>
+                                            <p class="mb-1 small text-muted">{{ notif.mensaje }}</p>
+                                            <small class="text-muted">
+                                                <i class="fas fa-clock mr-1"></i>{{ notif.fecha|date:"d/m/Y H:i" }}
+                                            </small>
+                                        </div>
+                                        <i class="fas fa-chevron-right text-muted ml-2"></i>
+                                    </div>
+                                </div>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Órdenes Próximas a Vencer -->
+        {% if ordenes_por_vencer %}
+        <div class="row mb-4 justify-content-center">
+            <div class="col-12 col-lg-10">
+                <div class="card shadow" style="border-radius: 15px; border: 2px solid #ff9800;">
+                    <div class="card-header bg-warning text-white" style="border-radius: 13px 13px 0 0;">
+                        <h5 class="mb-0 text-center">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>Órdenes Próximas a Vencer (Próximos 7 días)
+                            <span class="badge badge-light ml-2">{{ ordenes_por_vencer|length }}</span>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover text-center">
+                                <thead>
+                                    <tr>
+                                        <th>Título</th>
+                                        <th>Área</th>
+                                        <th>Responsable</th>
+                                        <th>Fecha Límite</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for orden in ordenes_por_vencer|slice:":5" %}
+                                    <tr>
+                                        <td><strong>{{ orden.titulo }}</strong></td>
+                                        <td>{{ orden.area_solicitante }}</td>
+                                        <td>
+                                            {% if orden.responsable %}{{ orden.responsable.username }}{% else %}Sin asignar{% endif %}
+                                        </td>
+                                        <td class="text-danger">{{ orden.fecha_limite|date:"d/m/Y" }}</td>
+                                        <td>
+                                            {% if orden.estado == 'pendiente' %}<span class="badge badge-warning">Pendiente</span>
+                                            {% else %}<span class="badge badge-primary">En Proceso</span>{% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'ordenes_trabajo:orden_trabajo_detail' orden.pk %}" class="btn btn-sm btn-info">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Órdenes Recientes -->
+        <div class="row mb-4 justify-content-center">
+            <div class="col-12 col-lg-10">
+                <div class="card shadow" style="border-radius: 15px; overflow: hidden;">
+                    <div class="card-header" style="background: linear-gradient(135deg, #1e3a5f 0%, #2d4a6f 100%); border-radius: 15px 15px 0 0;">
+                        <h5 class="mb-0 text-center">
+                            <i class="fas fa-clock mr-2"></i>Órdenes Recientes
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover text-center">
+                                <thead>
+                                    <tr>
+                                        <th>Folio</th>
+                                        <th>Título</th>
+                                        <th>Área</th>
+                                        <th>Tipo</th>
+                                        <th>Prioridad</th>
+                                        <th>Estado</th>
+                                        <th>Fecha</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for orden in ordenes_recientes %}
+                                    <tr>
+                                        <td><span class="badge badge-primary">{{ orden.folio }}</span></td>
+                                        <td><a href="{% url 'ordenes_trabajo:orden_trabajo_detail' orden.pk %}"><strong>{{ orden.titulo }}</strong></a></td>
+                                        <td>{{ orden.area_solicitante }}</td>
+                                        <td>{{ orden.get_tipo_trabajo_display }}</td>
+                                        <td>
+                                            {% if orden.prioridad == 'alta' %}<span class="badge badge-danger">Alta</span>
+                                            {% elif orden.prioridad == 'media' %}<span class="badge badge-warning">Media</span>
+                                            {% else %}<span class="badge badge-info">Baja</span>{% endif %}
+                                        </td>
+                                        <td>
+                                            {% if orden.estado == 'pendiente' %}<span class="badge badge-warning">Pendiente</span>
+                                            {% elif orden.estado == 'en_proceso' %}<span class="badge badge-primary">En Proceso</span>
+                                            {% elif orden.estado == 'completada' %}<span class="badge badge-success">Completada</span>
+                                            {% else %}<span class="badge badge-secondary">Cancelada</span>{% endif %}
+                                        </td>
+                                        <td>{{ orden.fecha_limite|date:"d/m/Y" }}</td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'ordenes_trabajo:orden_trabajo_detail' orden.pk %}" class="btn btn-sm btn-info"><i class="fas fa-eye"></i></a>
+                                                <a href="{% url 'ordenes_trabajo:orden_trabajo_edit' orden.pk %}" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="8" class="text-center py-4">
+                                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                            <h5 class="text-muted">No hay órdenes de trabajo</h5>
+                                            <a href="{% url 'ordenes_trabajo:orden_trabajo_create' %}" class="btn btn-primary" style="border-radius: 10px;">
+                                                <i class="fas fa-plus mr-1"></i>Crear Primera Orden
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stats-card { transition: all 0.3s ease; }
+    .stats-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+    .card { animation: fadeInUp 0.4s ease-out; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .table tbody tr { transition: all 0.2s ease; }
+    .table tbody tr:hover { background: rgba(30, 58, 95, 0.08); }
+    .btn-group .btn { border-radius: 8px !important; margin: 0 2px; }
+    .role-badge { width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; }
+    @media (max-width: 768px) {
+        .stats-card .card-body i { font-size: 1.5rem; }
+        .stats-card h4 { font-size: 1.2rem; }
+        .table-responsive { font-size: 0.85rem; }
+        .table-responsive table { min-width: 600px; }
+    }
+</style>
+{% endblock %}
